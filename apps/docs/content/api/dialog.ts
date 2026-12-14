@@ -17,6 +17,7 @@ export default {
         { name: 'persistentBackdrop', type: 'boolean', default: 'false' },
         { name: 'persistentEscape', type: 'boolean', default: 'false' },
         { name: 'closeLabel', type: 'string' },
+        { name: 'scrollable', type: 'boolean', default: 'false' },
         { name: 'v-model:open', key: 'vModelOpen', type: 'boolean', default: 'false' },
       ],
       slots: [

@@ -49,6 +49,11 @@ interface DialogProps {
   persistentEscape?: boolean
   /** What the close cross does, in words. It falls back to the design system dictionary. */
   closeLabel?: string
+  /**
+   * Marks out the area that scrolls: a border above and below the body, with more room
+   * inside it and less in the header and the footer. The body scrolls either way.
+   */
+  scrollable?: boolean
 }
 
 const props = withDefaults(defineProps<DialogProps>(), {
@@ -60,6 +65,7 @@ const props = withDefaults(defineProps<DialogProps>(), {
   persistentBackdrop: false,
   persistentEscape: false,
   closeLabel: undefined,
+  scrollable: false,
 })
 
 const m = useMessages()
@@ -75,7 +81,7 @@ export type DialogTriggerProps = {
 }
 
 defineSlots<{
-  /** The body of the dialog. This is the part that scrolls when there is too much of it. */
+  /** The body of the dialog. It is the only part that scrolls when there is too much of it. */
   default(): unknown
   /** Replaces the title and subtitle block with content of your own. */
   header?(): unknown
@@ -143,20 +149,12 @@ defineExpose({
     class="v-dialog"
     :style="{ '--dialog-width': cssSize(width) }"
     :role="role === 'alertdialog' ? 'alertdialog' : undefined"
+    :data-scrollable="scrollable || undefined"
     @close="onClose"
     @cancel="onCancel"
     @pointerdown="onPointerdown"
     @click="onBackdropClick"
   >
-    <!--
-      The header and the footer stay put while only the body scrolls, so the scrollbar
-      is confined to the body and never runs along them.
-
-      The lines that appear under the header and above the footer once the body is
-      scrolled are drawn by two sentinels stuck INSIDE the scrolling area, and not by
-      the header and footer themselves: a container query can only style what is inside
-      the container it asks about, never a sibling of it.
-    -->
     <header class="v-dialog-header">
       <slot name="header">
         <div class="v-dialog-titles">
@@ -195,12 +193,8 @@ defineExpose({
         </VIconButton>
       </div>
     </header>
-    <div class="v-dialog-scroll">
-      <span class="v-dialog-edge" data-edge="top" aria-hidden="true" />
-      <div class="v-dialog-body">
-        <slot />
-      </div>
-      <span class="v-dialog-edge" data-edge="bottom" aria-hidden="true" />
+    <div class="v-dialog-body">
+      <slot />
     </div>
     <footer v-if="$slots.footer" class="v-dialog-footer">
       <slot name="footer" />
@@ -256,48 +250,6 @@ defineExpose({
     outline: none;
   }
 
-  .v-dialog-scroll {
-    /*
-     * The zero minimum is load-bearing: without it a flex item refuses to shrink below its
-     * content, and nothing would ever scroll.
-     */
-    flex: 1 1 auto;
-    min-block-size: 0;
-    overflow-y: auto;
-    /* A wheel reaching the end of the content stops there rather than scrolling the page
-       behind the modal. */
-    overscroll-behavior: contain;
-    display: flex;
-    flex-direction: column;
-    /*
-     * This makes the box something its descendants can ask questions about; namely whether
-     * there is content hidden above or below. It adds no containment of size.
-     */
-    container-type: scroll-state;
-  }
-
-  /*
-   * The two sentinels: hairlines stuck to the top and the bottom of the scrolling area, and
-   * descendants of it, which allows them to ask about its scroll state. Their negative margins
-   * mean they occupy no space at all.
-   */
-  .v-dialog-edge {
-    flex: none;
-    block-size: 1px;
-    position: sticky;
-    background: transparent;
-  }
-
-  .v-dialog-edge[data-edge='top'] {
-    inset-block-start: 0;
-    margin-block-end: -1px;
-  }
-
-  .v-dialog-edge[data-edge='bottom'] {
-    inset-block-end: 0;
-    margin-block-start: -1px;
-  }
-
   .v-dialog-header {
     flex: none;
     display: flex;
@@ -328,10 +280,17 @@ defineExpose({
   }
 
   .v-dialog-body {
-    /* Short content is stretched to fill the space, so the footer stays at the bottom
-       of the dialog rather than floating halfway up; long content keeps its natural
-       height, overflows, and is what scrolls. */
-    flex: 1 0 auto;
+    /*
+     * Short content is stretched to fill the space, so the footer stays at the bottom of the
+     * dialog. The zero minimum is load-bearing: without it a flex item refuses to shrink below
+     * its content, and nothing would ever scroll.
+     */
+    flex: 1 1 auto;
+    min-block-size: 0;
+    overflow-y: auto;
+    /* A wheel reaching the end of the content stops there rather than scrolling the page
+       behind the modal. */
+    overscroll-behavior: contain;
     padding: var(--vectis-space-1) var(--vectis-space-6) var(--vectis-space-3);
     font-size: var(--vectis-text-body-md-size);
     line-height: var(--vectis-text-body-md-leading);
@@ -347,17 +306,24 @@ defineExpose({
     padding: var(--vectis-space-3) var(--vectis-space-6) var(--vectis-space-6);
   }
 
-  /* Where it is missing the sentinels simply stay transparent, which is the intended fallback. */
-  @container scroll-state(scrollable: top) {
-    .v-dialog-edge[data-edge='top'] {
-      background: var(--vectis-color-border);
-    }
+  .v-dialog[data-scrollable] :is(.v-dialog-header, .v-dialog-footer) {
+    padding-block: var(--vectis-space-4);
   }
 
-  @container scroll-state(scrollable: bottom) {
-    .v-dialog-edge[data-edge='bottom'] {
-      background: var(--vectis-color-border);
-    }
+  .v-dialog[data-scrollable] .v-dialog-body {
+    padding-block: var(--vectis-space-6);
+    border-block: 1px solid var(--vectis-color-border);
+  }
+
+  /*
+   * Without a footer, the gap closing the dialog is a margin outside the scrolling area: as
+   * padding, it would scroll away and let the text run into the bottom edge. A bottom border
+   * there would only double the dialog's rounded edge.
+   */
+  .v-dialog .v-dialog-body:last-child {
+    margin-block-end: var(--vectis-space-6);
+    padding-block-end: 0;
+    border-block-end: none;
   }
 
   /*

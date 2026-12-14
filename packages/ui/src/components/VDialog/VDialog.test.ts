@@ -52,6 +52,13 @@ describe('VDialog', () => {
     expect(dialog.querySelector(`#${descId}`)?.textContent).toBe('An irreversible action')
   })
 
+  it('marks the dialog with data-scrollable only when scrollable is set', async () => {
+    expect((await openHarness()).dialog.hasAttribute('data-scrollable')).toBe(false)
+    expect((await openHarness({ scrollable: true })).dialog.hasAttribute('data-scrollable')).toBe(
+      true,
+    )
+  })
+
   it('without title/subtitle, no aria-labelledby/describedby', async () => {
     const { dialog } = await openHarness()
     expect(dialog.hasAttribute('aria-labelledby')).toBe(false)

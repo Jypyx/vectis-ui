@@ -55,14 +55,12 @@ exceeds `100% − margins`, in width as well as in height (`max-inline-size`/`ma
 
 <Canvas of={VDialogStories.Width} />
 
-## Overflowing content and separators
+## Overflowing content
 
-When the content exceeds the maximum height, the body becomes scrollable and **the header and the
-footer stay visible** (sticky). The header/content and content/footer separating rules appear
-**only when content passes under the header or the footer** — implemented with scroll-state
-container queries (`@container scroll-state(scrollable: top | bottom)`). It is a recent CSS feature
-(Chrome 133+, not yet Safari/Firefox): where it is unsupported, no separator is displayed (a
-degradation with no consequence).
+When the content exceeds the maximum height, **only the body scrolls**: the header and the footer
+stay visible. `scrollable` marks out the scrolling area with a border above and below the body,
+tightens the header and footer paddings and widens the body's. Without a footer, the bottom border
+is left out.
 
 <Canvas of={VDialogStories.LongContent} />
 

@@ -33,7 +33,12 @@ const CLAUSES = [
 </script>
 
 <template>
-  <VDialog v-model:open="open" title="Terms of service" subtitle="Scroll to read all of it.">
+  <VDialog
+    v-model:open="open"
+    title="Terms of service"
+    subtitle="Scroll to read all of it."
+    scrollable
+  >
     <template #trigger="{ triggerProps }">
       <VButton v-bind="triggerProps">Read the terms</VButton>
     </template>

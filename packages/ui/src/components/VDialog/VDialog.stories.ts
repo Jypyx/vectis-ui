@@ -160,7 +160,7 @@ export const Width: Story = {
   }),
 }
 
-/** Overflowing content: the body becomes scrollable while the header and the footer stay put. */
+/** Overflowing content: the body scrolls while the header and the footer stay put; `scrollable` borders it. */
 export const LongContent: Story = {
   render: (args) => ({
     components: { VDialog, VButton, VTypography },
@@ -170,7 +170,7 @@ export const LongContent: Story = {
       return { args, t, open, paragraphs }
     },
     template: `
-      <VDialog :title="t.terms" :subtitle="t.scrollToRead" v-model:open="open">
+      <VDialog :title="t.terms" :subtitle="t.scrollToRead" scrollable v-model:open="open">
         <template #trigger="{ triggerProps }">
           <VButton v-bind="triggerProps">{{ t.readTerms }}</VButton>
         </template>

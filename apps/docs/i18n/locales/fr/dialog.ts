@@ -8,7 +8,7 @@ export default {
     },
     longContent: {
       title: 'Contenu long',
-      text: 'Le corps défile tandis que l’en-tête et le pied restent visibles.',
+      text: 'Le corps défile tandis que l’en-tête et le pied restent visibles. <code>scrollable</code> borde la zone de défilement.',
     },
     customHeader: {
       title: 'En-tête personnalisé',
@@ -40,6 +40,7 @@ export default {
         persistentEscape:
           'Empêche la fermeture par Échap uniquement avec <code>persistentBackdrop</code>. Sinon, les deux possibilités de fermeture restent actives.',
         closeLabel: 'Nom accessible du bouton de fermeture. Utilise le dictionnaire par défaut.',
+        scrollable: 'Borde le corps en haut et en bas pour marquer la zone de défilement.',
         vModelOpen: 'État ouvert du dialogue. La fermeture native met le modèle à jour.',
       },
       slots: {

@@ -8,7 +8,7 @@ export default {
     },
     longContent: {
       title: 'Long content',
-      text: 'The body scrolls while the header and footer stay visible.',
+      text: 'The body scrolls while the header and footer stay visible. <code>scrollable</code> borders the scrolling area.',
     },
     customHeader: {
       title: 'Custom header',
@@ -40,6 +40,7 @@ export default {
         persistentEscape:
           'Prevents Escape dismissal only with <code>persistentBackdrop</code>. Otherwise both dismissal routes stay enabled.',
         closeLabel: 'Accessible close button name. Defaults to the dictionary.',
+        scrollable: 'Borders the body above and below to mark the scrolling area.',
         vModelOpen: 'Dialog open state. Native dismissal updates the model.',
       },
       slots: {
