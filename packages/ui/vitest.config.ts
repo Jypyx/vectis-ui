@@ -78,6 +78,7 @@ export default defineConfig({
         plugins: [vue(), storybookTest({ configDir: '.storybook' })],
         test: {
           name: 'storybook',
+          setupFiles: storyBrowser === 'webkit' ? ['.storybook/webkit.setup.ts'] : [],
           browser: {
             enabled: true,
             headless: true,

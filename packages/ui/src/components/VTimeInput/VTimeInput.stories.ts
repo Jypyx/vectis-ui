@@ -331,7 +331,7 @@ export const ListSearch: Story = {
     await userEvent.click(field)
     await userEvent.keyboard('0937')
     await waitFor(() => expect(panel.querySelectorAll('[role="option"]')).toHaveLength(0))
-    await expect(within(panel).getByText('No results')).toBeVisible()
+    await waitFor(() => expect(within(panel).getByText('No results')).toBeVisible())
     await expect(canvas.getByTestId('value')).toHaveTextContent('09:30')
   },
 }
