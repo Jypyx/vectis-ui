@@ -326,6 +326,7 @@ describe('VInputGroup', () => {
         slots: { default: () => h(VTimeInput, { mode: 'picker' }) },
       })
       await fireEvent.click(container.querySelector('.v-time-input-control') as HTMLElement)
+      await waitFor(() => expect(container.querySelector('.v-time-picker')).not.toBeNull())
 
       const cells = [...container.querySelectorAll<HTMLElement>('.v-time-picker .v-button')]
       expect(cells.length).toBeGreaterThan(0)

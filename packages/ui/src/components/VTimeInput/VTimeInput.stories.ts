@@ -4,6 +4,9 @@ import { ref } from 'vue'
 
 import { tapDial } from '../../stories/dial'
 import { storyText } from '../../stories/storyText'
+// Already there when a story opens the panel: the test server compiles a module on demand, which
+// can outlast the wait of a play function.
+import '../VTimePicker/VTimePicker.vue'
 import VTimeInput from './VTimeInput.vue'
 
 const t = storyText({

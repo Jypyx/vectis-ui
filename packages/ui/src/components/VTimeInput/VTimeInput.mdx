@@ -195,6 +195,13 @@ hint back.
 <VTimeInput label="…" :error="errors.field" />
 ```
 
+## Loading the clock
+
+VTimePicker is downloaded the first time a panel opens, so a page that shows closed fields does not
+pay for it. The panel shows a spinner meanwhile, and the focus enters the clock once it is there. A
+download that fails is tried again on the next opening. To have it ready sooner, import VTimePicker
+yourself. The list of times is the field itself, and comes with it.
+
 ## Accessibility
 
 - With a picker, the field becomes a `role="combobox"` carrying `aria-haspopup="dialog"`,

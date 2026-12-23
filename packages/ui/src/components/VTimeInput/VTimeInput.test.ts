@@ -1,13 +1,13 @@
-import { fireEvent, render } from '@testing-library/vue'
+import { fireEvent, render, waitFor } from '@testing-library/vue'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 import { defineComponent, h, nextTick, ref } from 'vue'
 
 import VTimeInput from './VTimeInput.vue'
 
-/** Opens the panel by clicking the control. */
+/** Opens the panel by clicking the control, and waits for the clock it loads the first time. */
 async function openPanel(container: Element) {
   await fireEvent.click(container.querySelector('.v-time-input-control') as HTMLElement)
-  await nextTick()
+  await waitFor(() => expect(container.querySelector('.v-time-picker')).not.toBeNull())
 }
 
 const panelOpen = (container: Element) =>
@@ -204,8 +204,8 @@ describe('VTimeInput — picker mode', () => {
     // In the read-only form the picker is the only way in, so it is the picker that carries the
     // AM/PM choice; nothing sits beside the field any more.
     expect(container.querySelector('.v-time-input-meridiem')).toBeNull()
-    expect(container.querySelector('.v-time-picker-meridiem')).toBeTruthy()
     await openPanel(container)
+    expect(container.querySelector('.v-time-picker-meridiem')).toBeTruthy()
     expect(getByRole('slider').getAttribute('aria-valuenow')).toBe('7')
     expect(getByRole('slider').getAttribute('aria-valuemax')).toBe('12')
   })
@@ -358,9 +358,10 @@ describe('VTimeInput — input mode', () => {
     await fireEvent.focus(input)
     await nextTick()
     expect(panelOpen(container)).toBe(true)
+    // Pressed before the clock has loaded: the focus enters it once it is there.
     await fireEvent.keyDown(input, { key: 'ArrowDown', bubbles: true })
-    await nextTick()
-    expect(document.activeElement).toBe(getByRole('slider'))
+    expect(container.querySelector('.v-time-picker')).toBeNull()
+    await waitFor(() => expect(document.activeElement).toBe(getByRole('slider')))
   })
 })
 
@@ -431,14 +432,14 @@ describe('VTimeInput — restrictions', () => {
     warn.mockRestore()
   })
 
-  it('says it ONCE, under its own name, with the clock mounted in its panel', () => {
+  it('says it ONCE, under its own name, with the clock mounted in its panel', async () => {
     // The clock receives the same props and would say the same sentences under a name the
     // consumer never wrote.
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
     const { container } = render(VTimeInput, {
       props: { mode: 'picker', min: '17:00', max: '09:00', minuteStep: 7 },
     })
-    expect(container.querySelector('.v-time-picker')).not.toBeNull()
+    await openPanel(container)
     const said = warn.mock.calls.map(String)
     expect(said.filter((line) => line.includes('falls after max'))).toHaveLength(1)
     expect(said.filter((line) => line.includes('minuteStep 7'))).toHaveLength(1)
@@ -902,7 +903,7 @@ describe('VTimeInput — the field shell', () => {
 
 describe('VTimeInput — typing beside the clock', () => {
   beforeEach(() => {
-    vi.useFakeTimers()
+    vi.useFakeTimers({ toFake: ['Date'] })
     vi.setSystemTime(new Date(2026, 6, 27, 14, 5))
   })
   afterEach(() => {
@@ -919,6 +920,7 @@ describe('VTimeInput — typing beside the clock', () => {
     expect(panelOpen(container)).toBe(true)
     await type(input, '0930')
     expect(emitted('update:modelValue')?.at(-1)).toEqual(['09:30'])
+    await waitFor(() => expect(container.querySelector('.v-time-picker')).not.toBeNull())
     const ok = [...container.querySelectorAll('.v-time-input-panel button')].find(
       (b) => b.textContent?.trim() === 'OK',
     ) as HTMLElement
@@ -934,8 +936,7 @@ describe('VTimeInput — typing beside the clock', () => {
     await fireEvent.focus(input)
     await nextTick()
     await type(input, '1145')
-    await nextTick()
-    expect(hourCell(container).textContent?.trim()).toBe('11')
+    await waitFor(() => expect(hourCell(container)?.textContent?.trim()).toBe('11'))
   })
 })
 

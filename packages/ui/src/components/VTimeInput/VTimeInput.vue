@@ -6,7 +6,7 @@
  * popovertarget.
  */
 
-import { computed, inject, provide, ref, watchEffect } from 'vue'
+import { computed, inject, provide, ref, shallowRef, watchEffect } from 'vue'
 
 import VButton from '../VButton/VButton.vue'
 import VCombobox from '../VCombobox/VCombobox.vue'
@@ -18,7 +18,8 @@ import type { FieldLabelPosition } from '../VField/VField.vue'
 import VInput from '../VInput/VInput.vue'
 import VPopover from '../VPopover/VPopover.vue'
 import VSeparator from '../VSeparator/VSeparator.vue'
-import VTimePicker from '../VTimePicker/VTimePicker.vue'
+import VSpinner from '../VSpinner/VSpinner.vue'
+import type VTimePicker from '../VTimePicker/VTimePicker.vue'
 import type { TimePickerFormat } from '../VTimePicker/VTimePicker.vue'
 import {
   isTimeAllowed,
@@ -291,6 +292,16 @@ const inputRef = ref<InstanceType<typeof VInput> | null>(null)
 const listRef = ref<InstanceType<typeof VCombobox> | null>(null)
 const pickerRef = ref<InstanceType<typeof VTimePicker> | null>(null)
 
+/*
+ * The clock, downloaded on the first opening: a page of closed fields does not pay for it. An
+ * async component would do, but its ref holds the placeholder while it loads. A download that
+ * failed is tried again on the next opening.
+ */
+const TimePicker = shallowRef<typeof VTimePicker>()
+async function loadPicker() {
+  TimePicker.value ??= (await import('../VTimePicker/VTimePicker.vue')).default
+}
+
 /** The real input inside the field, which the mask and the caret work on. */
 const fieldEl = computed<HTMLInputElement | null>(() => inputRef.value?.el ?? null)
 
@@ -417,14 +428,6 @@ const displayText = computed(() =>
   model.value ? formatTimeDisplay(model.value, resolvedLocale.value, resolvedFormat.value) : '',
 )
 
-// @a11y
-// Where the focus goes when the panel opens. The picker publishes where its own focus belongs,
-// so nothing here has to know that the target is a slider; the same arrangement VDateInput has
-// with VDatePicker.
-function focusInPanel() {
-  pickerRef.value?.focus()
-}
-
 // A VInputGroup joins several controls into one object, so the shape of this field is the
 // row's decision rather than its own (VInput/context.ts). Nothing else is needed here: the
 // AM/PM button lives INSIDE the field, so a 12 hour field is one box like any other and
@@ -441,6 +444,7 @@ const {
   popupAttrs,
   closeAndFocus,
   focusField,
+  focusPanel,
   onFieldFocus,
   toggleFromIcon,
   onControlClick,
@@ -455,11 +459,15 @@ const {
   // every way in passes through it; clicking the field, focusing it, the down arrow, Enter, the
   // icon.
   disabled: () => resolvedDisabled.value || !hasPanel.value,
-  focusInPanel,
+  // The picker publishes where its own focus belongs, so nothing here has to know that the target
+  // is a slider; the same arrangement VDateInput has with VDatePicker.
+  focusInPanel: () => pickerRef.value?.focus(),
+  lazyPicker: pickerRef,
   // Beside a field one types into, the panel opens on focus WITHOUT taking it, so typing
   // carries on.
   openOnFocus: () => typing.value,
   onOpen: () => {
+    void loadPicker()
     const parts = modelParts.value
     if (parts) pickerDraft.value = formatTime(parts.hour, parts.minute)
     // A clock opened BESIDE a field one types into starts empty: it opened because the
@@ -588,7 +596,7 @@ function onFieldKeydown(event: KeyboardEvent) {
     },
     onArrowDown: () => {
       if (!open.value) return false
-      focusInPanel()
+      focusPanel()
       return true
     },
     onEnter: closeAndFocus,
@@ -846,7 +854,8 @@ defineExpose({
         own footer slot, since they belong to this panel rather than to a clock shown on its
         own.
       -->
-      <VTimePicker
+      <TimePicker
+        v-if="TimePicker"
         ref="pickerRef"
         v-model="pickerDraft"
         :format="resolvedFormat"
@@ -870,7 +879,8 @@ defineExpose({
             <VButton @click="confirm">{{ m.common.confirm }}</VButton>
           </slot>
         </template>
-      </VTimePicker>
+      </TimePicker>
+      <VSpinner v-else-if="open" />
     </VPopover>
   </div>
 </template>
@@ -941,6 +951,10 @@ defineExpose({
   .v-popover-panel.v-time-input-panel {
     width: max-content;
     padding: 0;
+  }
+
+  .v-time-input-panel > .v-spinner {
+    margin: var(--vectis-space-4);
   }
 
   /*
