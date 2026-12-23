@@ -10,9 +10,10 @@
 
   /*
    * Repeat the class to outrank author display rules and keep closed popovers hidden; the UA
-   * rule alone loses to panel layouts.
+   * rule alone loses to panel layouts. A live region is no popover: it takes `v-overlay` to stay
+   * out of the segments of a group, and `display: none` would silence it.
    */
-  .v-overlay.v-overlay:not(:popover-open) {
+  .v-overlay.v-overlay:not(:popover-open, .v-visually-hidden) {
     display: none;
   }
 

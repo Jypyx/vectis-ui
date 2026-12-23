@@ -1,0 +1,48 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks'
+import * as VImageStories from './VImage.stories'
+
+<Meta of={VImageStories} />
+
+# Image
+
+A native `<img>` that keeps its room while it loads, and gives way to a fallback when the picture
+is missing or fails.
+
+<Canvas of={VImageStories.Default} />
+
+<Controls of={VImageStories.Default} />
+
+## Proportions and fit
+
+`ratio` is a CSS `aspect-ratio`. The picture fills the width of its container and the page does
+not move when it arrives. Without a `ratio`, the picture keeps its own size, up to the width of
+its container: give it native `width` and `height` attributes to reserve the room.
+
+`fit` says how a picture fills a box of other proportions: `cover` crops it, `contain` shows it
+whole.
+
+<Canvas of={VImageStories.Fit} />
+
+## Fallback
+
+A picture without a `src`, or one that fails to load, is replaced by an icon in a neutral box of
+the same `ratio`. The `#fallback` slot replaces the icon. A new `src` is loaded again.
+
+A picture that failed before hydration on a server-rendered page is detected at mount.
+
+<Canvas of={VImageStories.Fallback} />
+
+## Native attributes
+
+Every other attribute goes to the `<img>`: `srcset`, `sizes`, `width`, `height`, `decoding`,
+`fetchpriority`, and the `load` and `error` listeners. VImage renders no wrapper, so it can stand
+in a `<picture>` after its `<source>` elements.
+
+Pictures load lazily. Set `loading="eager"` on the ones visible as soon as the page opens, so that
+they are not delayed.
+
+## Accessibility
+
+- `alt` is required. Say what the picture shows, or pass an empty string when it is decorative.
+- The default fallback keeps the `alt` as its accessible name. The content of the `#fallback`
+  slot replaces it, so it says what the reader needs to know.

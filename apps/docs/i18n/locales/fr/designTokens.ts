@@ -191,6 +191,8 @@ const descriptions: Record<DescribedToken, string> = {
     "Le diamètre de la pastille d'icône d'un grand VEmptyState (64px)",
   '--vectis-control-size-empty-state-text-max':
     "La largeur maximale du titre et de la description d'un VEmptyState avant retour à la ligne (448px)",
+  '--vectis-control-size-image-icon':
+    "L'icône qui remplace l'image absente ou en erreur d'un VImage (32px)",
   '--vectis-control-size-field-label':
     "La largeur du libellé d'un VField placé à côté de son contrôle, avant que le contrôle passe dessous (160px)",
   '--vectis-control-size-field-control-min':

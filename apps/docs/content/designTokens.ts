@@ -192,6 +192,7 @@ const COMPONENT_DIMENSIONS: { slugs: DocsSlug[]; prefixes: string[] }[] = [
   { slugs: ['field'], prefixes: ['size-field-'] },
   { slugs: ['file-picker'], prefixes: ['size-file-picker-'] },
   { slugs: ['hover-card'], prefixes: ['size-hover-card-'] },
+  { slugs: ['image'], prefixes: ['size-image-'] },
   { slugs: ['input'], prefixes: ['action-size-'] },
   { slugs: ['menu'], prefixes: ['size-menu-'] },
   { slugs: ['meter', 'meter-group', 'progress-linear'], prefixes: ['size-bar-'] },

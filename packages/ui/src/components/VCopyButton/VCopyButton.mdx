@@ -1,0 +1,44 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks'
+import * as VCopyButtonStories from './VCopyButton.stories'
+
+<Meta of={VCopyButtonStories} />
+
+# CopyButton
+
+A VIconButton that copies a text to the clipboard: an identifier, a link, a key, a sample of
+code. Its icon fades into a check mark for two seconds once the text is copied.
+
+<Canvas of={VCopyButtonStories.Default} />
+
+<Controls of={VCopyButtonStories.Default} />
+
+## Value and label
+
+`value` is the text copied. `label` is the accessible name of the button, so it says what is
+copied: "Copy the API key" rather than "Copy".
+
+The appearance props and the other attributes are those of VIconButton.
+
+## Success and failure
+
+`copy` is emitted with the text once the clipboard holds it. `error` is emitted when the browser
+refuses, and the button then shows and announces nothing: tell the reader what to do instead,
+such as selecting the text.
+
+The Clipboard API exists in a secure context only, which means HTTPS or `localhost`. On a page
+served over HTTP, every click emits `error`.
+
+<Canvas of={VCopyButtonStories.Refused} />
+
+## In a group
+
+The button attaches to a field in a VInputGroup and to other buttons in a VButtonGroup.
+
+<Canvas of={VCopyButtonStories.InGroups} />
+
+## Accessibility
+
+- The accessible name does not change after a copy. `copiedText`, or the dictionary's "Copied",
+  is announced in a polite live region instead.
+- The focus stays on the button.
+- `focus()` and `el` are exposed for the native `<button>`.

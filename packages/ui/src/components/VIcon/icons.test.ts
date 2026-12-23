@@ -33,6 +33,7 @@ const EXPECTED = [
   'cloud_upload',
   'code',
   'colorize',
+  'content_copy',
   'description',
   'error',
   'expand_less',

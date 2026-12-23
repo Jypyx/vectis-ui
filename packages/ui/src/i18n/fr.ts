@@ -32,6 +32,7 @@ export const fr: Messages = {
     label: 'Fil d’Ariane',
     ellipsis: 'Afficher les pages intermédiaires',
   },
+  copyButton: { copied: 'Copié' },
   sideNavigation: { label: 'Navigation' },
   link: { newTab: ', s’ouvre dans un nouvel onglet' },
   combobox: {

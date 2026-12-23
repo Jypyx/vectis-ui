@@ -26,6 +26,7 @@ import { close } from './close'
 import { cloud_upload } from './cloud_upload'
 import { code } from './code'
 import { colorize } from './colorize'
+import { content_copy } from './content_copy'
 import { description } from './description'
 import { error } from './error'
 import { expand_less } from './expand_less'
@@ -74,6 +75,7 @@ export {
   cloud_upload,
   code,
   colorize,
+  content_copy,
   description,
   error,
   expand_less,
@@ -106,7 +108,7 @@ export {
  *
  * NOTHING the library ships imports this barrel: a component imports the two or
  * three icon modules it draws, by name. Importing it from a component would pull all
- * 44 drawings back into every consumer's bundle and undo the split.
+ * 45 drawings back into every consumer's bundle and undo the split.
  */
 export const builtinIcons = {
   add,
@@ -129,6 +131,7 @@ export const builtinIcons = {
   cloud_upload,
   code,
   colorize,
+  content_copy,
   description,
   error,
   expand_less,

@@ -442,6 +442,10 @@ export const semantic = {
       '28rem',
       'The widest the title and description of a VEmptyState run before they wrap (448px)',
     ),
+    'size-image-icon': dimension(
+      '2rem',
+      'The icon standing for a VImage that is missing or failed to load (32px)',
+    ),
     'size-field-label': dimension(
       '10rem',
       'The width of a VField label placed beside its control, before the control wraps under it (160px)',

@@ -20,6 +20,7 @@ import commandPalette from './fr/commandPalette'
 import common from './fr/common'
 import contextMenu from './fr/contextMenu'
 import cssClasses from './fr/cssClasses'
+import copyButton from './fr/copyButton'
 import dataTable from './fr/dataTable'
 import dateInput from './fr/dateInput'
 import datePicker from './fr/datePicker'
@@ -40,6 +41,7 @@ import i18n from './fr/i18n'
 import icon from './fr/icon'
 import iconButton from './fr/iconButton'
 import iconography from './fr/iconography'
+import image from './fr/image'
 import input from './fr/input'
 import inputGroup from './fr/inputGroup'
 import inputOtp from './fr/inputOtp'
@@ -117,6 +119,7 @@ export default defineI18nLocale((): DocsMessages => ({
   combobox,
   commandPalette,
   contextMenu,
+  copyButton,
   dataTable,
   dateInput,
   datePicker,
@@ -131,6 +134,7 @@ export default defineI18nLocale((): DocsMessages => ({
   hoverCard,
   icon,
   iconButton,
+  image,
   input,
   inputGroup,
   inputOtp,

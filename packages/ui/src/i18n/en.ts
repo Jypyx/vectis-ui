@@ -12,6 +12,7 @@ import { colorPicker } from './en/colorPicker'
 import { combobox } from './en/combobox'
 import { commandPalette } from './en/commandPalette'
 import { common } from './en/common'
+import { copyButton } from './en/copyButton'
 import { dataTable } from './en/dataTable'
 import { dateInput } from './en/dateInput'
 import { datePicker } from './en/datePicker'
@@ -46,6 +47,7 @@ export const en: Messages = {
   pagination,
   tabs,
   breadcrumb,
+  copyButton,
   sideNavigation,
   link,
   combobox,

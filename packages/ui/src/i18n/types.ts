@@ -32,6 +32,10 @@ export interface Messages {
   }
   tabs: { label: string; previous: string; next: string }
   breadcrumb: { label: string; ellipsis: string }
+  copyButton: {
+    /** Announced once the text is in the clipboard. */
+    copied: string
+  }
   sideNavigation: {
     /** What the navigation area is called. */
     label: string

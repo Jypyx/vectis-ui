@@ -20,6 +20,7 @@ import commandPalette from './en/commandPalette'
 import common from './en/common'
 import contextMenu from './en/contextMenu'
 import cssClasses from './en/cssClasses'
+import copyButton from './en/copyButton'
 import dataTable from './en/dataTable'
 import dateInput from './en/dateInput'
 import datePicker from './en/datePicker'
@@ -40,6 +41,7 @@ import i18n from './en/i18n'
 import icon from './en/icon'
 import iconButton from './en/iconButton'
 import iconography from './en/iconography'
+import image from './en/image'
 import input from './en/input'
 import inputGroup from './en/inputGroup'
 import inputOtp from './en/inputOtp'
@@ -115,6 +117,7 @@ export interface DocsMessages {
   combobox: typeof combobox
   commandPalette: typeof commandPalette
   contextMenu: typeof contextMenu
+  copyButton: typeof copyButton
   dataTable: typeof dataTable
   dateInput: typeof dateInput
   datePicker: typeof datePicker
@@ -129,6 +132,7 @@ export interface DocsMessages {
   hoverCard: typeof hoverCard
   icon: typeof icon
   iconButton: typeof iconButton
+  image: typeof image
   input: typeof input
   inputGroup: typeof inputGroup
   inputOtp: typeof inputOtp
@@ -207,6 +211,7 @@ export default defineI18nLocale((): DocsMessages => ({
   combobox,
   commandPalette,
   contextMenu,
+  copyButton,
   dataTable,
   dateInput,
   datePicker,
@@ -221,6 +226,7 @@ export default defineI18nLocale((): DocsMessages => ({
   hoverCard,
   icon,
   iconButton,
+  image,
   input,
   inputGroup,
   inputOtp,
