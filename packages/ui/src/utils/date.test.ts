@@ -228,12 +228,13 @@ describe('utils/date — names and far years', () => {
 })
 
 describe('formatDisplayRange and the ICU in use', () => {
-  it('writes the spaces around the dash as plain spaces, whatever the engine', () => {
+  it.each([
+    ['en-GB', '5 – 11 January 2026'],
+    ['fr-FR', '5 – 11 janvier 2026'],
+    ['ko-KR', '2026년 1월 5일 ~ 11일'],
+  ])('writes one plain space on each side of the dash for %s', (locale, expected) => {
     const options = { day: 'numeric', month: 'long', year: 'numeric' } as const
-    const out = formatDisplayRange('2026-01-05', '2026-01-11', 'en-GB', options)
-    expect(out).not.toMatch(/[\u2009\u200A]/)
-    expect(out).toContain('5')
-    expect(out).toContain('11')
+    expect(formatDisplayRange('2026-01-05', '2026-01-11', locale, options)).toBe(expected)
   })
 })
 

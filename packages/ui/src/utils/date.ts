@@ -235,11 +235,11 @@ export function formatDateDisplay(
 }
 
 /**
- * ICU releases disagree on the spaces around a range's dash: Node 24 (ICU 78) writes thin spaces
- * where Chromium writes plain ones. Writing every thin or hair space as a plain one keeps a
- * prerendered range identical to the one the browser hydrates.
+ * Engines disagree on the spaces around a range's dash: "5 – 11 January" has thin ones in Node,
+ * plain ones in Chromium and none in WebKit. Always writing one plain space on each side keeps a
+ * prerendered range identical to the one the browser hydrates. The tilde is the Korean dash.
  */
-const RANGE_SPACES = /[\u2009\u200A]/g
+const RANGE_DASH = /\s*([–~])\s*/g
 
 /** A period written out for the reader. */
 export function formatDisplayRange(
@@ -255,5 +255,5 @@ export function formatDisplayRange(
   const order = compareISO(start, end)
   if (order === 0) return fmt.format(a)
   const text = order < 0 ? fmt.formatRange(a, b) : fmt.formatRange(b, a)
-  return text.replace(RANGE_SPACES, ' ')
+  return text.replace(RANGE_DASH, ' $1 ')
 }
