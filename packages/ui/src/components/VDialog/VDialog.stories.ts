@@ -267,6 +267,41 @@ export const WithoutCross: Story = {
   }),
 }
 
+/** The page behind an open modal does not scroll, and its layout does not shift. */
+export const PageScrollLock: Story = {
+  render: (args) => ({
+    components: { VDialog, VButton, VTypography },
+    setup() {
+      const open = ref(false)
+      return { args, t, open }
+    },
+    template: `
+      <div style="min-block-size: 200vh">
+        <VDialog v-bind="args" v-model:open="open" :title="t.shareDocument">
+          <template #trigger="{ triggerProps }">
+            <VButton v-bind="triggerProps">{{ t.openModal }}</VButton>
+          </template>
+          <VTypography>{{ t.shareBody }}</VTypography>
+        </VDialog>
+      </div>
+    `,
+  }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    const pageOverflow = () => getComputedStyle(document.documentElement).overflowY
+    const width = document.body.clientWidth
+    expect(pageOverflow()).not.toBe('hidden')
+
+    await userEvent.click(canvas.getByRole('button', { name: 'Open the modal' }))
+    await waitFor(() => expect(pageOverflow()).toBe('hidden'))
+    expect(document.body.clientWidth).toBe(width)
+
+    canvasElement.querySelector<HTMLDialogElement>('.v-dialog')!.close()
+    await waitFor(() => expect(pageOverflow()).not.toBe('hidden'))
+    expect(document.body.clientWidth).toBe(width)
+  },
+}
+
 /** Escape closes the modal, unless `persistentEscape` says otherwise. */
 export const EscapeDismiss: Story = {
   play: async ({ canvasElement }) => {

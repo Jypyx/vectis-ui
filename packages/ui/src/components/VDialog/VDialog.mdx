@@ -28,6 +28,10 @@ resynchronizes the `v-model`. The `show()` / `close()` methods are also exposed 
 
 **Lazy mounting**: the `<dialog>` (and its potentially costly content) is only mounted in the DOM
 while it is open, and is entirely removed from it on closing — nothing lingers or captures clicks.
+
+**Page scroll**: the page behind does not scroll while a modal is open, and keeps its position. The
+space of its scrollbar is kept, so the layout does not shift. The lock is an `overflow: hidden` on
+`<html>`: an `overflow` of your own on that element takes precedence over it.
 Since each opening recreates a brand new element, the **entry** animation is kept but there is no
 **exit** animation.
 

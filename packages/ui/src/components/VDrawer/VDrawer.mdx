@@ -7,8 +7,8 @@ import * as VDrawerStories from './VDrawer.stories'
 
 A modal panel pinned to one edge of the viewport, for filters, navigation or a detail view that
 keeps the page in sight. Like VDialog it is a native `<dialog>` opened with `showModal()`: the top
-layer, `::backdrop`, the focus trap, the inert page, the locked page scroll and the focus returned
-to the trigger are all native. The two share their model bridge and their Safari fallback for
+layer, `::backdrop`, the focus trap, the inert page and the focus returned to the trigger are all
+native. The two share their model bridge, their page scroll lock and their Safari fallback for
 `closedby` (`useModalDialog`), and the same three zones: a header with its title, subtitle,
 `#header-actions` and close cross, a scrolling body, and a `#footer`.
 

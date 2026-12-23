@@ -8,8 +8,9 @@ import * as VCommandPaletteStories from './VCommandPalette.stories'
 A search field over a list of commands, in a native modal `<dialog>`: type to narrow the list,
 walk it with the arrows, run a command with Enter. Like VDialog and VDrawer it is opened with
 `showModal()` through `useModalDialog`, so the top layer, the backdrop, the focus trap, the inert
-page and the focus returned to the trigger are all native. The palette sits near the top of the
-viewport rather than in its centre, so the field stays still while the list changes height.
+page and the focus returned to the trigger are all native. The page behind does not scroll while it
+is open. The palette sits near the top of the viewport rather than in its centre, so the field
+stays still while the list changes height.
 
 <Canvas of={VCommandPaletteStories.Default} />
 

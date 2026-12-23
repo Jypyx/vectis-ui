@@ -1,0 +1,13 @@
+/*
+ * The page stays still behind an open modal. openModals sets the attribute, and its `gutter`
+ * value where the page had a scrollbar: keeping that space stops the layout from shifting.
+ */
+@layer vectis.components {
+  [data-vectis-scroll-lock] {
+    overflow: hidden;
+  }
+
+  [data-vectis-scroll-lock='gutter'] {
+    scrollbar-gutter: stable;
+  }
+}

@@ -233,9 +233,12 @@ describe('VDialog — closing, the model and a browser without closedby', () => 
     expect(open.value).toBe(true)
   })
 
-  it('unmounted while open, it hands the model back closed', async () => {
+  it('unmounted while open, it hands the model back closed and unlocks the page', async () => {
     const { open, unmount } = await openHarness()
+    const lock = 'data-vectis-scroll-lock'
+    expect(document.documentElement.hasAttribute(lock)).toBe(true)
     unmount()
+    expect(document.documentElement.hasAttribute(lock)).toBe(false)
     expect(open.value).toBe(false)
   })
 
