@@ -89,10 +89,9 @@ export const Default: Story = {
      */
     const barCircle = bar.querySelector('.v-progress-circular-bar')!
     await waitFor(() => expect(getComputedStyle(barCircle).r).toBe('22px'))
-    await waitFor(() => {
-      const offset = barCircle.computedStyleMap().get('stroke-dashoffset') as CSSUnitValue
-      expect(offset.value).toBeCloseTo(35, 0)
-    })
+    await waitFor(() =>
+      expect(parseFloat(getComputedStyle(barCircle).strokeDashoffset)).toBeCloseTo(35, 0),
+    )
   },
 }
 

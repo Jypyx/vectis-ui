@@ -684,12 +684,14 @@ export const Jump: Story = {
     /*
      * The two animations in ONE list, which is the wiring jsdom cannot see: the
      * scroll-keyed effect first and the one-shot second, so the jump wins while it runs
-     * and hands back to the effect on the value it holds at rest.
+     * and hands back to the effect on the value it holds at rest. Without scroll timelines
+     * (Firefox) there is no scroll-keyed effect, and the one-shot plays alone.
      */
     const phase = root.getAttribute('data-jump')
     await expect(phase).toBeTruthy()
+    const timelines = CSS.supports('(view-timeline-name: --v) and (animation-range: cover)')
     await expect(getComputedStyle(effect).animationName).toBe(
-      `v-carousel-fade, v-carousel-jump-${phase}`,
+      `${timelines ? 'v-carousel-fade, ' : ''}v-carousel-jump-${phase}`,
     )
 
     // A step keeps its travel, so it arms no one-shot: the phase never flips. (The one

@@ -310,8 +310,10 @@ export const Companions: Story = {
      * a pointer opening goes through VTooltip's `pointerdown` instead, which is the branch
      * Safari needs and which no synthetic event proves.
      */
+    // Not `toBeVisible`: Firefox paints the panel but can keep reporting the opacity its entry
+    // started from.
     await userEvent.keyboard('{Enter}')
-    await waitFor(() => expect(canvas.getByRole('menu')).toBeVisible())
+    await waitFor(() => expect(canvas.getByRole('menu').matches(':popover-open')).toBe(true))
     await expect(tooltip.matches(':popover-open')).toBe(false)
     await expect(button).toHaveAttribute('aria-expanded', 'true')
 
@@ -327,7 +329,7 @@ export const Companions: Story = {
     await expect(errors).toEqual([])
 
     await userEvent.keyboard('{Enter}')
-    await waitFor(() => expect(canvas.getByRole('menu')).toBeVisible())
+    await waitFor(() => expect(canvas.getByRole('menu').matches(':popover-open')).toBe(true))
     window.removeEventListener('error', onError)
   },
 }

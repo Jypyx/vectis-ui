@@ -4,7 +4,7 @@ import { playwright } from 'vite-plus/test/browser-playwright'
 import { defineConfig } from 'vite-plus'
 
 /**
- * Separate jsdom logic, Chromium play functions and pure benchmarks; see AGENTS.md for
+ * Separate jsdom logic, browser play functions and pure benchmarks; see AGENTS.md for
  * validation commands.
  */
 
@@ -16,6 +16,9 @@ const partialRun =
   process.env.VITEST_STORYBOOK === 'true' ||
   process.argv.some((arg) => arg === '--project' || arg.startsWith('--project='))
 
+/* The engine the stories run in: chromium, firefox or webkit. */
+const storyBrowser = (process.env.VECTIS_BROWSER || 'chromium') as 'chromium' | 'firefox' | 'webkit'
+
 export default defineConfig({
   test: {
     /* Root-level coverage merges the selected projects; test:coverage selects both test layers. */
@@ -25,6 +28,7 @@ export default defineConfig({
       exclude: [
         'src/**/*.test.ts',
         'src/**/*.stories.ts',
+        'src/**/*.bench.ts',
         'src/stories/**',
         'src/index.ts',
         'src/components/VIcon/icons.ts',
@@ -86,7 +90,8 @@ export default defineConfig({
                 colorScheme: process.env.VECTIS_THEME === 'dark' ? 'dark' : 'light',
               },
             }),
-            instances: [{ browser: 'chromium' }],
+            // One engine per run, so that CI can spread them over jobs.
+            instances: [{ browser: storyBrowser }],
           },
         },
       },

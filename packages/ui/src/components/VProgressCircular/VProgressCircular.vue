@@ -200,7 +200,8 @@ const ariaLabel = useAriaLabel(() => props.label ?? m.value.progress.label)
     stroke: var(--progress-fill);
     stroke-linecap: round;
     stroke-dasharray: 100;
-    stroke-dashoffset: calc(100 - 100 * var(--fill-fraction));
+    /* In pixels: Firefox drops a unitless `calc()` here and draws the ring full. */
+    stroke-dashoffset: calc(100px - 100px * var(--fill-fraction));
     transition: stroke-dashoffset var(--vectis-duration-base) var(--vectis-ease-default);
   }
 

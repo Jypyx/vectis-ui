@@ -91,13 +91,16 @@ pnpm --filter vectis-docs preview  # Verify the generated artefact and base URL
 - Before completion, run lint, typecheck, unit tests, build and Storybook build; check formatting. Run `check:package` separately after building: `attw --pack` invokes `prepack`, so putting it in `postbuild` causes recursion.
 - Unit tests cover logic, emitted events, models, ARIA attributes and fallthrough. Keep automatic cleanup enabled. jsdom cannot validate layout or native browser interaction.
 - Storybook play functions cover browser behaviour and axe accessibility checks. Use `waitFor` after asynchronous model updates and leave the relevant UI visible for axe.
-- Changes to play functions, browser behaviour, colour tokens or role-bearing markup require browser tests in both themes. Install Chromium if needed with `pnpm --filter vectis-ui exec playwright install chromium`.
+- Changes to play functions, browser behaviour, colour tokens or role-bearing markup require browser tests in both themes. Layout, scrolling, transitions and the top layer also differ between engines: set `VECTIS_BROWSER` to `firefox` or `webkit` to run the stories there (Chromium by default). Install the browsers if needed with `pnpm --filter vectis-ui exec playwright install chromium firefox webkit`.
 
 ```powershell
 pnpm test:stories
 $env:VECTIS_THEME = 'dark'
 pnpm test:stories
 Remove-Item Env:VECTIS_THEME
+$env:VECTIS_BROWSER = 'firefox'     # then 'webkit'
+pnpm test:stories
+Remove-Item Env:VECTIS_BROWSER
 ```
 
 - `pnpm test:coverage` merges unit and browser coverage and requires Chromium. Keep accessibility violations blocking; exclusions require a demonstrated tool limitation.

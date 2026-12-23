@@ -361,6 +361,10 @@ export function useVirtualList(options: VirtualListOptions): VirtualList {
     if (!row) return
     measureNow(el)
     alignTo(el, row, align)
+    // Rounded boxes make the scale of a panel being animated slightly wrong, an error the
+    // distance to the row multiplies: from the far end of a long list, the first pass can miss
+    // by several pixels in Firefox. Read from close up, the second does not.
+    alignTo(el, row, align)
   }
 
   function alignTo(el: HTMLElement, row: HTMLElement, align: ScrollLogicalPosition) {

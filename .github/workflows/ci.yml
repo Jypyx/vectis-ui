@@ -111,6 +111,40 @@ jobs:
         env:
           VECTIS_THEME: ${{ matrix.theme }}
 
+  # The same stories in the two other engines of the browser floor, in one theme: contrast is
+  # already covered above, what differs here is layout, scrolling and the top layer. Not a
+  # required step yet: WebKit can pass the 15 s test timeout on a loaded runner, so a red run
+  # is reported without failing the workflow or holding the deployment.
+  stories-engines:
+    name: Play functions (${{ matrix.browser }})
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [firefox, webkit]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@0977fd99725f1db4007ccb2928dbb4e90d06cc86 # v6.0.10
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Install the browser
+        run: pnpm --filter vectis-ui exec playwright install --with-deps ${{ matrix.browser }}
+
+      - name: Story tests
+        run: pnpm test:stories
+        env:
+          VECTIS_BROWSER: ${{ matrix.browser }}
+
   # Publishes the documentation site. Storybook is NOT part of the artefact: it is an internal
   # tool, exercised here by `check` and reviewed through Chromatic, and it is deliberately not
   # made public.

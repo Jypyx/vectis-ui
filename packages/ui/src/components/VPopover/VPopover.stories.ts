@@ -125,13 +125,13 @@ export const OpenedByTheTrigger: Story = {
     await expect(trigger).toHaveAttribute('aria-expanded', 'false')
     await userEvent.click(trigger)
     await waitFor(() => expect(panel.matches(':popover-open')).toBe(true))
-    await expect(trigger).toHaveAttribute('aria-expanded', 'true')
+    await waitFor(() => expect(trigger).toHaveAttribute('aria-expanded', 'true'))
 
     // Clicking again: `popovertarget` toggles (the default action) and the state republished by
     // the panel flows back down to the trigger
     await userEvent.click(trigger)
     await waitFor(() => expect(panel.matches(':popover-open')).toBe(false))
-    await expect(trigger).toHaveAttribute('aria-expanded', 'false')
+    await waitFor(() => expect(trigger).toHaveAttribute('aria-expanded', 'false'))
   },
 }
 
