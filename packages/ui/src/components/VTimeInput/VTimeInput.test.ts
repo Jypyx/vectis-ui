@@ -477,8 +477,8 @@ describe('VTimeInput — list mode', () => {
     const { container } = mount({ min: '09:00', max: '10:00' })
     await openList(container)
     expect(optionsOf(container).map((o) => o.textContent!.trim())).toEqual([
-      '9:00',
-      '9:30',
+      '09:00',
+      '09:30',
       '10:00',
     ])
   })
@@ -489,9 +489,9 @@ describe('VTimeInput — list mode', () => {
     const { container } = mount({ modelValue: '08:00', min: '09:00', max: '10:00' })
     await openList(container)
     expect(optionsOf(container).map((o) => o.textContent!.trim())).toEqual([
-      '8:00',
-      '9:00',
-      '9:30',
+      '08:00',
+      '09:00',
+      '09:30',
       '10:00',
     ])
   })
@@ -516,7 +516,7 @@ describe('VTimeInput — list mode', () => {
     expect(getByRole('listbox')).toBeTruthy()
     const options = optionsOf(container)
     expect(options).toHaveLength(48)
-    expect(options[0]?.textContent?.trim()).toBe('0:00')
+    expect(options[0]?.textContent?.trim()).toBe('00:00')
     expect(
       options.find((o) => o.getAttribute('aria-selected') === 'true')?.textContent?.trim(),
     ).toBe('14:30')
@@ -529,7 +529,7 @@ describe('VTimeInput — list mode', () => {
 
     await fireEvent.update(input, '930')
     await nextTick()
-    expect(optionsOf(container).map((o) => o.textContent?.trim())).toEqual(['9:30'])
+    expect(optionsOf(container).map((o) => o.textContent?.trim())).toEqual(['09:30'])
 
     await fireEvent.update(input, 'nope')
     await nextTick()
@@ -553,12 +553,12 @@ describe('VTimeInput — list mode', () => {
     const input = container.querySelector('input') as HTMLInputElement
     // Red without the inserted row: a combobox names a value through the option carrying
     // it, so the field would fall back to the raw canonical "09:07".
-    expect(input.value).toBe('9:07')
+    expect(input.value).toBe('09:07')
 
     await openList(container)
     const labels = optionsOf(container).map((o) => o.textContent?.trim())
     expect(labels).toHaveLength(49)
-    expect(labels.slice(18, 21)).toEqual(['9:00', '9:07', '9:30'])
+    expect(labels.slice(18, 21)).toEqual(['09:00', '09:07', '09:30'])
   })
 
   it('warns about showPicker and about too fine a step', () => {

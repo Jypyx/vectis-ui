@@ -84,6 +84,11 @@ describe('formatTimeDisplay', () => {
     expect(formatTimeDisplay('19:05', 'fr-FR', '24h')).toBe('19:05')
   })
 
+  it.each(['fr-FR', 'en-GB', 'de-DE', 'en-US'])('keeps two digits in 24 h for %s', (locale) => {
+    expect(formatTimeDisplay('09:30', locale, '24h')).toBe('09:30')
+    expect(formatTimeDisplay('00:05', locale, '24h')).toBe('00:05')
+  })
+
   it('displays in 12 h with a meridiem for en-US', () => {
     const text = formatTimeDisplay('19:05', 'en-US', '12h')
     expect(text).toContain('7:05')
@@ -182,7 +187,7 @@ describe('timeList', () => {
   })
 
   it('localizes the labels according to the format', () => {
-    expect(timeList(30, 'fr-FR', '24h')[1]?.label).toBe('0:30')
+    expect(timeList(30, 'fr-FR', '24h')[1]?.label).toBe('00:30')
     expect(timeList(30, 'fr-FR', '24h')[28]?.label).toBe('14:00')
     expect(timeList(60, 'en-US', '12h')[9]?.label).toMatch(/AM/)
   })
