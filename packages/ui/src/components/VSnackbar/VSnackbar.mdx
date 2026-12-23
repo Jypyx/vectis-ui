@@ -114,6 +114,15 @@ called.
 
 <Canvas of={VSnackbarStories.Persistent} />
 
+## Above a modal
+
+A modal dialog makes the rest of the page inert, top layer included. While a VDialog, a VDrawer or
+a VCommandPalette is open, the bar and its live regions therefore move inside it, the topmost one
+when several are, and come back to their place when it closes: the action stays within reach. A
+`<dialog>` opened with `showModal()` outside the library is not followed.
+
+<Canvas of={VSnackbarStories.AboveDrawer} />
+
 ## Width
 
 Between `--vectis-control-size-snackbar-min` (18rem) and `--vectis-control-size-snackbar-max`

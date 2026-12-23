@@ -71,6 +71,16 @@ VIconButton, hideable through `hideClose: true`) or by `dismissToast(id)`.
 
 <Canvas of={VToasterStories.Persistent} />
 
+## Above a modal
+
+A modal dialog makes the rest of the page inert, top layer included. While a VDialog, a VDrawer or
+a VCommandPalette is open, the stacks and the live regions therefore move inside it, the topmost
+one when several are, and come back to their place when it closes: a toast raised over a modal can
+be dismissed and is announced. A `<dialog>` opened with `showModal()` outside the library is not
+followed.
+
+<Canvas of={VToasterStories.AboveDialog} />
+
 ## Contents
 
 `message` is required, `title` and the icon are optional — the four combinations:

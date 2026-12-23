@@ -3,6 +3,7 @@ import { expect, userEvent, waitFor, within } from 'storybook/test'
 
 import { storyText } from '../../stories/storyText'
 import VButton from '../VButton/VButton.vue'
+import VDrawer from '../VDrawer/VDrawer.vue'
 import VSnackbar from './VSnackbar.vue'
 import { dismissSnackbar, snackbar } from './state'
 
@@ -29,6 +30,8 @@ const t = storyText({
     first: 'First confirmation.',
     second: 'Second confirmation — the first is gone.',
     withIcon: 'With an icon',
+    openMessages: 'Open the messages',
+    messages: 'Messages',
     fileRemoved: 'File removed from the library.',
     longText: 'Long message',
     longTextBody:
@@ -54,6 +57,8 @@ const t = storyText({
     first: 'Première confirmation.',
     second: 'Deuxième confirmation — la première a disparu.',
     withIcon: 'Avec une icône',
+    openMessages: 'Ouvrir les messages',
+    messages: 'Messages',
     fileRemoved: 'Fichier retiré de la bibliothèque.',
     longText: 'Message long',
     longTextBody:
@@ -251,6 +256,49 @@ export const Replacement: Story = {
 }
 
 /** `duration: 0` keeps the bar until something replaces it. */
+/** An open modal makes the page inert: the bar moves inside it, so its action can be reached. */
+export const AboveDrawer: Story = {
+  render: (args) => ({
+    components: { VSnackbar, VButton, VDrawer },
+    setup: () => ({ args, snackbar, t }),
+    template: `
+      <VSnackbar v-bind="args" />
+      <VDrawer :title="t.messages">
+        <template #trigger="{ triggerProps }">
+          <VButton v-bind="triggerProps">{{ t.openMessages }}</VButton>
+        </template>
+        <VButton
+          variant="outline"
+          tone="neutral"
+          @click="snackbar({ message: t.messageDeleted, action: () => {}, duration: 0 })"
+        >
+          {{ t.delete }}
+        </VButton>
+      </VDrawer>
+    `,
+  }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    const host = canvasElement.querySelector('.v-snackbar-host') as HTMLElement
+    await userEvent.click(canvas.getByRole('button', { name: 'Open the messages' }))
+    const drawer = canvas.getByRole<HTMLDialogElement>('dialog')
+
+    await userEvent.click(within(drawer).getByRole('button', { name: 'Delete' }))
+    const undo = await within(host).findByRole('button', { name: 'Undo' })
+    // What is inert neither takes the focus nor is found under the pointer.
+    await waitFor(() => {
+      const box = undo.getBoundingClientRect()
+      const hit = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2)
+      expect(undo.contains(hit)).toBe(true)
+    })
+    undo.focus()
+    expect(document.activeElement).toBe(undo)
+    await userEvent.click(undo)
+    await waitFor(() => expect(host.matches(':popover-open')).toBe(false))
+    expect(drawer.open).toBe(true)
+  },
+}
+
 export const Persistent: Story = {
   render: (args) => ({
     components: { VSnackbar, VButton },

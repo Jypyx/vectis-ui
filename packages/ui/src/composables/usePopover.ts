@@ -57,7 +57,15 @@ export function usePopover(el: Readonly<Ref<HTMLElement | null>>) {
     if (shown.value) el.value?.hidePopover()
   }
 
-  return { shown, syncShown, show, hide }
+  /** Shows again a panel moved in the document, which the browser hides without any event. */
+  function reshow() {
+    if (!shown.value) return
+    el.value?.hidePopover()
+    shown.value = false
+    show()
+  }
+
+  return { shown, syncShown, show, hide, reshow }
 }
 
 // @core

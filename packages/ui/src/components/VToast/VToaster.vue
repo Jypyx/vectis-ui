@@ -13,6 +13,7 @@ import { dismissToast, toasts, type ToastItem, type ToastPlacement } from './sta
 
 import { useAriaLabel } from '../../composables/useAriaLabel'
 import { useLiveAnnouncer } from '../../composables/useLiveAnnouncer'
+import { topModal } from '../../composables/openModals'
 import { useMessages } from '../../i18n/state'
 
 interface ToasterProps {
@@ -174,6 +175,22 @@ function sync() {
  * container is told to show itself.
  */
 watch(groups, sync, { flush: 'post' })
+// @a11y
+/*
+ * An open modal makes the rest of the page inert, top layer included: a notification above it
+ * could be neither reached nor announced, and a click on it would land on the backdrop. The
+ * containers and the live regions therefore sit inside the topmost modal while there is one.
+ */
+watch(
+  topModal,
+  () => {
+    // The move sends no `pointerleave`; a pointer still there enters again.
+    hovered.clear()
+    for (const stack of stacks.values()) stack.reshow()
+    sync()
+  },
+  { flush: 'post' },
+)
 // @ssr
 // A watcher does not run during the server render, so a notification raised
 // before this component mounted would never be picked up. Running the same
@@ -263,32 +280,34 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div
-    v-for="p in PLACEMENTS"
-    :key="p"
-    ref="stackEls"
-    class="v-overlay v-toast-stack"
-    popover="manual"
-    :data-placement="p"
-    role="region"
-    :aria-label="stackLabel(p)"
-    @pointerenter="hold(p, 'pointer')"
-    @pointerleave="release(p, 'pointer')"
-    @focusin="onStackFocusIn(p, $event)"
-    @focusout="release(p, 'focus')"
-    @beforetoggle="syncStack(p, $event)"
-    @toggle="syncStack(p, $event)"
-  >
-    <VToast
-      v-for="item in groups.get(p) ?? []"
-      :key="item.id"
-      :item="item"
-      :close-label="resolvedCloseLabel"
-      @close="closeFromCross"
-    />
-  </div>
-  <span class="v-visually-hidden" role="status">{{ polite }}</span>
-  <span class="v-visually-hidden" role="alert">{{ assertive }}</span>
+  <Teleport :to="topModal ?? 'body'" :disabled="!topModal">
+    <div
+      v-for="p in PLACEMENTS"
+      :key="p"
+      ref="stackEls"
+      class="v-overlay v-toast-stack"
+      popover="manual"
+      :data-placement="p"
+      role="region"
+      :aria-label="stackLabel(p)"
+      @pointerenter="hold(p, 'pointer')"
+      @pointerleave="release(p, 'pointer')"
+      @focusin="onStackFocusIn(p, $event)"
+      @focusout="release(p, 'focus')"
+      @beforetoggle="syncStack(p, $event)"
+      @toggle="syncStack(p, $event)"
+    >
+      <VToast
+        v-for="item in groups.get(p) ?? []"
+        :key="item.id"
+        :item="item"
+        :close-label="resolvedCloseLabel"
+        @close="closeFromCross"
+      />
+    </div>
+    <span class="v-visually-hidden" role="status">{{ polite }}</span>
+    <span class="v-visually-hidden" role="alert">{{ assertive }}</span>
+  </Teleport>
 </template>
 
 <style>

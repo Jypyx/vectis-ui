@@ -2,6 +2,7 @@ import { fireEvent, render } from '@testing-library/vue'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 import { nextTick } from 'vue'
 
+import VDialog from '../VDialog/VDialog.vue'
 import VToaster from './VToaster.vue'
 import { dismissToast, toast, toasts } from './state'
 
@@ -240,5 +241,33 @@ describe('VToaster — announcing and focus', () => {
       s.getAttribute('aria-label'),
     )
     expect(new Set(names).size).toBe(2)
+  })
+
+  it('moves into the topmost open modal, and back once it has closed', async () => {
+    const { container } = render(VToaster)
+    const { rerender } = render(VDialog, { props: { open: false, title: 'Outer' } })
+    const inner = render(VDialog, { props: { open: false, title: 'Inner' } })
+    const stack = getStack(container, 'bottom-right')
+    const status = container.querySelector('[role="status"]')!
+    toast({ message: 'A', duration: 0 })
+    await nextTick()
+
+    await rerender({ open: true })
+    await nextTick()
+    expect(stack.closest('dialog')?.textContent).toContain('Outer')
+    expect(status.closest('dialog')).toBe(stack.closest('dialog'))
+    await inner.rerender({ open: true })
+    await nextTick()
+    expect(stack.closest('dialog')?.textContent).toContain('Inner')
+    expect(stack.hasAttribute('data-popover-open')).toBe(true)
+
+    // Unmounted while open, a modal takes nothing away with it.
+    inner.unmount()
+    await nextTick()
+    expect(stack.closest('dialog')?.textContent).toContain('Outer')
+    await rerender({ open: false })
+    await nextTick()
+    expect(container.contains(stack)).toBe(true)
+    expect(stack.hasAttribute('data-popover-open')).toBe(true)
   })
 })

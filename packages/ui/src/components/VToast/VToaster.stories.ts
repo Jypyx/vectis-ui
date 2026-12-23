@@ -3,6 +3,7 @@ import { expect, userEvent, waitFor, within } from 'storybook/test'
 
 import { storyText } from '../../stories/storyText'
 import VButton from '../VButton/VButton.vue'
+import VDialog from '../VDialog/VDialog.vue'
 import VToaster from './VToaster.vue'
 import { dismissToast, toast } from './state'
 
@@ -20,6 +21,8 @@ const TONES = ['neutral', 'accent', 'success', 'danger', 'warning'] as const
 const t = storyText({
   en: {
     notify: 'Notify',
+    settings: 'Settings',
+    openSettings: 'Open the settings',
     changesSaved: 'Changes saved.',
     softNotification: 'A notification in the soft variant.',
     solidNotification: 'A notification in the solid variant.',
@@ -51,6 +54,8 @@ const t = storyText({
   },
   fr: {
     notify: 'Notifier',
+    settings: 'Réglages',
+    openSettings: 'Ouvrir les réglages',
     changesSaved: 'Modifications enregistrées.',
     softNotification: 'Notification en variant soft.',
     solidNotification: 'Notification en variant solid.',
@@ -210,6 +215,61 @@ export const Placements: Story = {
 }
 
 /** `duration: 0`: the toast stays until dismissed through the cross. */
+/** An open modal makes the page inert: the stacks move inside it, then back when it closes. */
+export const AboveDialog: Story = {
+  render: (args) => ({
+    components: { VToaster, VButton, VDialog },
+    setup: () => ({ args, toast, t }),
+    template: `
+      <VToaster v-bind="args" />
+      <VDialog :title="t.settings">
+        <template #trigger="{ triggerProps }">
+          <VButton v-bind="triggerProps">{{ t.openSettings }}</VButton>
+        </template>
+        <VButton
+          variant="outline"
+          tone="neutral"
+          @click="toast({ tone: 'success', message: t.changesSaved, duration: 0 })"
+        >
+          {{ t.notify }}
+        </VButton>
+      </VDialog>
+    `,
+  }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    const stack = canvasElement.querySelector(
+      ".v-toast-stack[data-placement='bottom-right']",
+    ) as HTMLElement
+    await userEvent.click(canvas.getByRole('button', { name: 'Open the settings' }))
+    const dialog = canvas.getByRole<HTMLDialogElement>('dialog')
+
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Notify' }))
+    const cross = await within(stack).findByRole('button', { name: 'Close' })
+    // What is inert neither takes the focus nor is found under the pointer.
+    await waitFor(() => {
+      const box = cross.getBoundingClientRect()
+      const hit = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2)
+      expect(cross.contains(hit)).toBe(true)
+    })
+    cross.focus()
+    expect(document.activeElement).toBe(cross)
+    await userEvent.click(cross)
+    await waitFor(() => expect(within(stack).queryByText('Changes saved.')).toBeNull())
+    expect(dialog.open).toBe(true)
+
+    // Raised over the modal, a toast outlives it.
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Notify' }))
+    await within(stack).findByText('Changes saved.')
+    await userEvent.click(
+      within(dialog.querySelector('.v-dialog-header') as HTMLElement).getByRole('button'),
+    )
+    await waitFor(() => expect(canvas.queryByRole('dialog')).toBeNull())
+    await waitFor(() => expect(stack.matches(':popover-open')).toBe(true))
+    await waitFor(() => expect(within(stack).getByText('Changes saved.')).toBeVisible())
+  },
+}
+
 export const Persistent: Story = {
   render: (args) => ({
     components: { VToaster, VButton },

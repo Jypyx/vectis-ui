@@ -1,6 +1,8 @@
 import { computed, nextTick, onBeforeUnmount, ref, useAttrs, watch } from 'vue'
 import type { Ref } from 'vue'
 
+import { modalClosed, modalOpened } from './openModals'
+
 // @core
 /**
  * The bridge between a `v-model:open` and a native modal `<dialog>`, shared by VDialog and
@@ -53,16 +55,22 @@ export function useModalDialog(
     dialogEl.value?.close()
   }
 
+  function present(dialog: HTMLDialogElement) {
+    dialog.showModal()
+    modalOpened(dialog)
+  }
+
   // Close before v-if removes the element so the browser restores the invoker's focus.
   watch(open, (value) => {
     const dialog = dialogEl.value
     if (!value) {
       // The close event is queued, and `v-if` would remove the element before it comes.
       if (options.exitTransition && dialog?.open) leaving.value = true
+      modalClosed(dialog)
       dialog?.close()
     }
     // Reopened during its exit, the same element is shown again and its transitions reverse.
-    else if (dialog && !dialog.open) dialog.showModal()
+    else if (dialog && !dialog.open) present(dialog)
   })
 
   // @ssr
@@ -70,8 +78,9 @@ export function useModalDialog(
   watch(
     dialogEl,
     (dialog) => {
-      dialog?.showModal()
-      if (options.exitTransition) dialog?.setAttribute('data-shown', '')
+      if (!dialog) return
+      present(dialog)
+      if (options.exitTransition) dialog.setAttribute('data-shown', '')
     },
     { flush: 'post' },
   )
@@ -96,6 +105,7 @@ export function useModalDialog(
   function onClose(event: Event) {
     const dialog = dialogEl.value
     if (!dialog || event.target !== dialog) return
+    modalClosed(dialog)
     open.value = false
     if (options.exitTransition) void leave(dialog)
   }
@@ -105,6 +115,7 @@ export function useModalDialog(
   // so no close event would come: the model is handed back closed here, or it stayed `true`
   // and the dialog reopened by itself the next time its parent was shown.
   onBeforeUnmount(() => {
+    modalClosed(dialogEl.value)
     if (open.value) open.value = false
   })
 

@@ -11,6 +11,7 @@ import { usePopover } from '../../composables/usePopover'
 import { useTimer } from '../../composables/useTimer'
 import { useAriaLabel } from '../../composables/useAriaLabel'
 import { useLiveAnnouncer } from '../../composables/useLiveAnnouncer'
+import { topModal } from '../../composables/openModals'
 import { useMessages } from '../../i18n/state'
 import VButton from '../VButton/VButton.vue'
 import VIcon from '../VIcon/VIcon.vue'
@@ -58,7 +59,7 @@ const actionText = computed(
 const icon = computed(() => (current.value?.icon ? iconProps(current.value.icon) : undefined))
 
 const hostEl = ref<HTMLElement | null>(null)
-const { syncShown, show, hide } = usePopover(hostEl)
+const { syncShown, show, hide, reshow } = usePopover(hostEl)
 const { start, cancel } = useTimer()
 
 /*
@@ -119,6 +120,22 @@ function sync() {
  * show itself.
  */
 watch(current, sync, { flush: 'post' })
+// @a11y
+/*
+ * An open modal makes the rest of the page inert, top layer included: a confirmation above it
+ * could be neither reached nor announced, and a click on it would land on the backdrop. The
+ * container and the live regions therefore sit inside the topmost modal while there is one.
+ */
+watch(
+  topModal,
+  () => {
+    // The move sends no `pointerleave`; a pointer still there enters again.
+    hovered = false
+    reshow()
+    sync()
+  },
+  { flush: 'post' },
+)
 // @ssr
 // A watcher does not run during the server render, so a confirmation raised before
 // this component mounted would never be picked up. Running the same synchronization on
@@ -179,43 +196,45 @@ function runAction() {
 </script>
 
 <template>
-  <div
-    ref="hostEl"
-    v-bind="$attrs"
-    class="v-overlay v-snackbar-host"
-    popover="manual"
-    :data-placement="placement"
-    role="region"
-    :aria-label="ariaLabel"
-    @pointerenter="hold('pointer')"
-    @pointerleave="release('pointer')"
-    @focusin="onFocusIn"
-    @focusout="release('focus')"
-    @beforetoggle="syncShown"
-    @toggle="syncShown"
-  >
+  <Teleport :to="topModal ?? 'body'" :disabled="!topModal">
     <div
-      v-if="current"
-      :key="current.id"
-      class="v-banner v-snackbar v-tone"
-      :data-tone="current.tone"
+      ref="hostEl"
+      v-bind="$attrs"
+      class="v-overlay v-snackbar-host"
+      popover="manual"
+      :data-placement="placement"
+      role="region"
+      :aria-label="ariaLabel"
+      @pointerenter="hold('pointer')"
+      @pointerleave="release('pointer')"
+      @focusin="onFocusIn"
+      @focusout="release('focus')"
+      @beforetoggle="syncShown"
+      @toggle="syncShown"
     >
-      <VIcon v-if="icon" class="v-snackbar-icon" v-bind="icon" />
-      <p class="v-banner-text v-snackbar-message">{{ current.message }}</p>
-      <VButton
-        v-if="current.action"
-        class="v-banner-control v-snackbar-action"
-        variant="ghost"
-        tone="neutral"
-        size="sm"
-        @click="runAction"
+      <div
+        v-if="current"
+        :key="current.id"
+        class="v-banner v-snackbar v-tone"
+        :data-tone="current.tone"
       >
-        {{ actionText }}
-      </VButton>
+        <VIcon v-if="icon" class="v-snackbar-icon" v-bind="icon" />
+        <p class="v-banner-text v-snackbar-message">{{ current.message }}</p>
+        <VButton
+          v-if="current.action"
+          class="v-banner-control v-snackbar-action"
+          variant="ghost"
+          tone="neutral"
+          size="sm"
+          @click="runAction"
+        >
+          {{ actionText }}
+        </VButton>
+      </div>
     </div>
-  </div>
-  <span class="v-visually-hidden" role="status">{{ polite }}</span>
-  <span class="v-visually-hidden" role="alert">{{ assertive }}</span>
+    <span class="v-visually-hidden" role="status">{{ polite }}</span>
+    <span class="v-visually-hidden" role="alert">{{ assertive }}</span>
+  </Teleport>
 </template>
 
 <style>

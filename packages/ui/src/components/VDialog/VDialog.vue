@@ -320,7 +320,7 @@ defineExpose({
    * padding, it would scroll away and let the text run into the bottom edge. A bottom border
    * there would only double the dialog's rounded edge.
    */
-  .v-dialog .v-dialog-body:last-child {
+  .v-dialog:not(:has(> .v-dialog-footer)) .v-dialog-body {
     margin-block-end: var(--vectis-space-6);
     padding-block-end: 0;
     border-block-end: none;
