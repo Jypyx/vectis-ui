@@ -22,9 +22,7 @@ const labelId = useId()
 
 <template>
   <li class="v-side-nav-group">
-    <span :id="labelId" class="v-side-nav-group-label"
-      ><slot name="label">{{ label }}</slot></span
-    >
+    <span :id="labelId" class="v-side-nav-group-label"><slot name="label">{{ label }}</slot></span>
     <ul class="v-side-nav-group-list" :aria-labelledby="labelId">
       <slot />
     </ul>

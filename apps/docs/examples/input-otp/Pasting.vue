@@ -17,8 +17,7 @@ async function copy() {
   <div class="column">
     <div class="row">
       <VTypography as="span"
-        >Copy <code>{{ SAMPLE }}</code
-        >, then paste it anywhere in the row.</VTypography
+        >Copy <code>{{ SAMPLE }}</code>, then paste it anywhere in the row.</VTypography
       >
       <VButton variant="outline" tone="neutral" size="sm" @click="copy">
         {{ copied ? 'Copied' : 'Copy' }}

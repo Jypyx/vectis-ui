@@ -709,10 +709,7 @@ const installStep = ref<string>(STEPS[0]!.value)
   animation-name: vd-glow-drift-b, vd-glow-swell-b, vd-glow-pulse-b;
   animation-duration: 11s, 9s, 7s;
   /* Negative, so the page does not open on both pools sitting at their own 0% at once. */
-  animation-delay:
-    -7s,
-    -3s,
-    -4s;
+  animation-delay: -7s, -3s, -4s;
 }
 
 /*

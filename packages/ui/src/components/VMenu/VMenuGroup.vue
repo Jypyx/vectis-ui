@@ -38,9 +38,7 @@ if (isDev) {
 
 <template>
   <div role="group" class="v-menu-group" :aria-labelledby="labelId">
-    <span :id="labelId" class="v-menu-group-label"
-      ><slot name="label">{{ label }}</slot></span
-    >
+    <span :id="labelId" class="v-menu-group-label"><slot name="label">{{ label }}</slot></span>
     <slot />
   </div>
 </template>

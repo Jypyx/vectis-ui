@@ -35,6 +35,12 @@ function cssAssetFileName(asset: { originalFileNames?: string[] }): string {
   return '[name].[ext]'
 }
 
+/** Name an SFC's module `VX.js`: its stylesheet and its public path go by that name. */
+function moduleFileName(chunk: { name: string; facadeModuleId?: string | null }): string {
+  const sfc = /\/src\/(.+)\.vue$/.exec(chunk.facadeModuleId ?? '')
+  return sfc ? `${sfc[1]}.js` : '[name].js'
+}
+
 /**
  * Restore Vite's stripped CSS imports and prepend layer order; libraries have no HTML to attach
  * emitted stylesheets.
@@ -140,7 +146,7 @@ export default defineConfig({
       output: {
         preserveModules: true,
         preserveModulesRoot: 'src',
-        entryFileNames: '[name].js',
+        entryFileNames: moduleFileName,
         assetFileNames: cssAssetFileName,
       },
     },

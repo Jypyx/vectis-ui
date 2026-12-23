@@ -955,6 +955,11 @@ export const Nested: Story = {
       async () => {
         await expect(next).toBeDisabled()
         await expect(controls.getByRole('button', { name: 'Previous slide' })).toHaveFocus()
+        // At rest: axe would otherwise measure the contrast of a slide still fading in.
+        const slide = port.querySelector(':scope > [data-carousel-index="2"]') as HTMLElement
+        await expect(
+          Math.abs(slide.getBoundingClientRect().left - port.getBoundingClientRect().left),
+        ).toBeLessThan(2)
       },
       { timeout: 3000 },
     )

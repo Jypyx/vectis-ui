@@ -104,9 +104,7 @@ const { openAttr, onToggle, onSummaryClick } = useDetailsOpen(open, {
         <VIcon v-if="icon" class="v-accordion-icon" v-bind="iconProps(icon)" />
       </slot>
       <span class="v-accordion-heading">
-        <span class="v-accordion-title"
-          ><slot name="title">{{ title }}</slot></span
-        >
+        <span class="v-accordion-title"><slot name="title">{{ title }}</slot></span>
         <VTypography
           v-if="subtitle !== undefined || $slots.subtitle"
           as="span"

@@ -107,9 +107,7 @@ function onFocus() {
     <!-- The label is wrapped in an element of its own so that it can be truncated:
          an ellipsis cannot be applied to the bare text of a flex container, and tabs
          sharing the bar equally have to be able to cut their labels short -->
-    <span v-if="!iconOnly()" class="v-tab-label"
-      ><slot>{{ label }}</slot></span
-    >
+    <span v-if="!iconOnly()" class="v-tab-label"><slot>{{ label }}</slot></span>
   </VButton>
 </template>
 

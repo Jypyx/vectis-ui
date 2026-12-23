@@ -2,7 +2,7 @@
   "name": "vectis-monorepo",
   "private": true,
   "type": "module",
-  "packageManager": "pnpm@12.6.0",
+  "packageManager": "pnpm@12.30.1",
   "scripts": {
     "lint": "vp lint . --max-warnings 0 && eslint --max-warnings 0 \"**/*.vue\"",
     "format": "vp fmt --check .",
@@ -21,14 +21,14 @@
     "chromatic": "pnpm --filter vectis-ui chromatic"
   },
   "devDependencies": {
-    "@types/node": "^26.6.5",
-    "eslint": "^10.7.0",
-    "eslint-config-prettier": "^10.1.8",
+    "@types/node": "^26.6.12",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
     "eslint-plugin-storybook": "^10.6.2",
-    "eslint-plugin-vue": "^10.10.0",
-    "eslint-plugin-vuejs-accessibility": "^2.5.0",
+    "eslint-plugin-vue": "^10.14.0",
+    "eslint-plugin-vuejs-accessibility": "^2.6.3",
     "typescript": "^5.9.3",
-    "typescript-eslint": "^8.64.0",
+    "typescript-eslint": "^8.77.0",
     "vite-plus": "catalog:"
   }
 }

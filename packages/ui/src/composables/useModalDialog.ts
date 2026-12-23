@@ -33,15 +33,11 @@ export function useModalDialog(
    * code: everything, Escape alone, or nothing. One combination cannot be expressed that way; a
    * click outside allowed while Escape is not; and it falls back to allowing both.
    */
-  const closedby = computed(() =>
+  const closedby = computed<'any' | 'closerequest' | 'none'>(() =>
     options.persistentBackdrop() ? (options.persistentEscape() ? 'none' : 'closerequest') : 'any',
   )
 
-  // @fallback
-  // The `closedby` attribute is newer than the type definitions shipped with TypeScript, so
-  // writing it directly in the template would be reported as an unknown attribute. Passing it
-  // inside a bound object goes through the same path as any forwarded attribute, which is not
-  // checked element by element.
+  /** The attributes of the `<dialog>`: the consumer's, then the dismissals the props allow. */
   const rootAttrs = computed(() => ({ ...attrs, closedby: closedby.value }))
 
   function show(): Promise<void> {

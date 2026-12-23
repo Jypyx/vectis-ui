@@ -208,9 +208,7 @@ function onActionClick(event: MouseEvent) {
           <VIcon v-if="icon" class="v-side-nav-icon" v-bind="iconProps(icon)" />
         </slot>
         <span class="v-side-nav-content">
-          <span class="v-side-nav-label"
-            ><slot>{{ label }}</slot></span
-          >
+          <span class="v-side-nav-label"><slot>{{ label }}</slot></span>
           <span v-if="sublabel !== undefined || $slots.sublabel" class="v-side-nav-sublabel">
             <slot name="sublabel">{{ sublabel }}</slot>
           </span>
@@ -255,9 +253,7 @@ function onActionClick(event: MouseEvent) {
           <VIcon v-if="icon" class="v-side-nav-icon" v-bind="iconProps(icon)" />
         </slot>
         <span class="v-side-nav-content">
-          <span class="v-side-nav-label"
-            ><slot>{{ label }}</slot></span
-          >
+          <span class="v-side-nav-label"><slot>{{ label }}</slot></span>
           <span v-if="sublabel !== undefined || $slots.sublabel" class="v-side-nav-sublabel">
             <slot name="sublabel">{{ sublabel }}</slot>
           </span>

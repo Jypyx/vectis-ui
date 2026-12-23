@@ -12,9 +12,7 @@ defineProps<{
   <div class="vd-scroll">
     <table class="vd-table">
       <caption v-if="caption">
-        {{
-          caption
-        }}
+        {{ caption }}
       </caption>
       <thead>
         <tr>

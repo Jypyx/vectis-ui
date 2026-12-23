@@ -215,9 +215,7 @@ function onPointerLeave(event: PointerEvent) {
       <VIcon v-if="iconStart" class="v-menu-item-icon" v-bind="iconProps(iconStart)" />
     </slot>
     <span class="v-menu-item-content">
-      <span class="v-menu-item-label"
-        ><slot>{{ label }}</slot></span
-      >
+      <span class="v-menu-item-label"><slot>{{ label }}</slot></span>
       <span v-if="sublabel !== undefined || $slots.sublabel" class="v-menu-item-sublabel">
         <slot name="sublabel">{{ sublabel }}</slot>
       </span>

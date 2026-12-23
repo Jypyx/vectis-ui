@@ -20,17 +20,17 @@
   },
   "dependencies": {
     "@heroicons/vue": "^2.2.0",
-    "@lucide/vue": "^1.52.0",
+    "@lucide/vue": "^1.95.0",
     "vectis-ui": "workspace:*",
-    "vue": "^3.5.42"
+    "vue": "^3.5.48"
   },
   "devDependencies": {
-    "@nuxtjs/i18n": "^10.6.0",
-    "@types/node": "^26.6.5",
-    "nuxt": "^4.6.1",
-    "tsx": "^4.23.1",
+    "@nuxtjs/i18n": "^10.8.0",
+    "@types/node": "^26.6.12",
+    "nuxt": "^4.7.1",
+    "tsx": "^4.23.16",
     "typescript": "^5.9.3",
-    "vue-component-meta": "3.3.7",
-    "vue-tsc": "^3.3.7"
+    "vue-component-meta": "3.4.4",
+    "vue-tsc": "^3.4.4"
   }
 }

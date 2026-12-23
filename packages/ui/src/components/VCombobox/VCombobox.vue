@@ -319,6 +319,7 @@ const { size: resolvedSize, disabled: resolvedDisabled } = useControlShape(props
 const chipScale = computed(() => chipScaleFor(resolvedSize.value))
 
 /** The chosen option's `value`, or the list of them when `multiple` is set. */
+// eslint-disable-next-line vue/require-valid-default-prop -- the rule misses the string half of the union
 const model = defineModel<ItemValue | ItemValue[]>({ default: '' })
 
 // `class` and `style` stay on the wrapper, where a consumer expects to style the component;
