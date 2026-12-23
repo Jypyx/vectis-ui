@@ -121,6 +121,13 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
 
+    # ONE-TIME REPOSITORY SETTING: Environments → npm → Required reviewers. A pushed tag then
+    # waits for an approval before anything reaches npm. Without that rule GitHub creates the
+    # environment on the first run, unprotected, and the job publishes at once.
+    environment:
+      name: npm
+      url: https://www.npmjs.com/package/vectis-ui/v/${{ needs.build.outputs.version }}
+
     permissions:
       id-token: write
 
