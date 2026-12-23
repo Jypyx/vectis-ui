@@ -44,7 +44,7 @@ function stubModality(el: Element, keyboard: boolean): () => void {
     return selectors === ':focus-visible'
       ? keyboard
       : Element.prototype.matches.call(this, selectors)
-  }
+  } as Element['matches']
   return () => {
     if (own) Object.defineProperty(el, 'matches', own)
     else delete (el as Partial<Pick<Element, 'matches'>>).matches

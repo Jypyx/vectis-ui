@@ -82,6 +82,24 @@ function panelOf(canvasElement: HTMLElement): HTMLElement {
   return canvasElement.querySelector('.v-context-menu-panel') as HTMLElement
 }
 
+/**
+ * A right click as macOS and Linux send it, with `contextmenu` on the press. user-event leaves the
+ * pointer type of that event empty, which browsers keep for the keyboard.
+ */
+function rightClick(target: Element, clientX: number, clientY: number) {
+  const init = {
+    bubbles: true,
+    cancelable: true,
+    pointerType: 'mouse',
+    button: 2,
+    clientX,
+    clientY,
+  }
+  target.dispatchEvent(new PointerEvent('pointerdown', { ...init, buttons: 2 }))
+  target.dispatchEvent(new PointerEvent('contextmenu', { ...init, buttons: 2 }))
+  target.dispatchEvent(new PointerEvent('pointerup', init))
+}
+
 export const Default: Story = {
   render: (args) => ({
     components: { VContextMenu, VMenuItem, VMenuSeparator },
@@ -95,13 +113,7 @@ export const Default: Story = {
 
     await expect(getComputedStyle(panel).display).toBe('none')
 
-    // user-event fires `contextmenu` on the press, as macOS and Linux do: the opening waits for
-    // the release.
-    await userEvent.pointer({
-      keys: '[MouseRight]',
-      target: file,
-      coords: { clientX: 60, clientY: 90 },
-    })
+    rightClick(file, 60, 90)
     await waitFor(() => expect(panel.matches(':popover-open')).toBe(true))
 
     // The panel's corner sits on the pointer.
@@ -211,11 +223,7 @@ export const NearTheEdges: Story = {
     const x = window.innerWidth - 10
     const y = window.innerHeight - 10
 
-    await userEvent.pointer({
-      keys: '[MouseRight]',
-      target: canvas.getByText(/Right-click near the edges/),
-      coords: { clientX: x, clientY: y },
-    })
+    rightClick(canvas.getByText(/Right-click near the edges/), x, y)
     await waitFor(() => expect(panel.matches(':popover-open')).toBe(true))
 
     // Flipped both ways, the panel now ends at the pointer.

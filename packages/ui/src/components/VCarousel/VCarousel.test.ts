@@ -715,7 +715,7 @@ describe('VCarousel', () => {
       const { container, model } = mount({ autoplay: 1000 })
       const root = container.querySelector('.v-carousel') as HTMLElement
       const port = container.querySelector('.v-carousel-viewport') as HTMLElement
-      port.matches = () => true
+      vi.spyOn(port, 'matches').mockReturnValue(true)
 
       await fireEvent.focusIn(port)
       vi.advanceTimersByTime(5000)
@@ -736,7 +736,7 @@ describe('VCarousel', () => {
       vi.useFakeTimers()
       const { container, model } = mount({ autoplay: 1000 })
       const next = container.querySelectorAll<HTMLButtonElement>('.v-carousel-control')[1]!
-      next.matches = () => false
+      vi.spyOn(next, 'matches').mockReturnValue(false)
 
       await fireEvent.focusIn(next)
       vi.advanceTimersByTime(1000)
