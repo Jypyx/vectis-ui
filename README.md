@@ -107,6 +107,8 @@ Text passed to components is rendered as text, never as HTML, and `color` props 
 - **Addresses.** Like Vue itself, components bind `href` as given, and a `javascript:` address runs its script when clicked. Check the protocol of any address that comes from users (`https:`, `mailto:` or a relative path, for example) before passing it on.
 - **Toasts and snackbars.** Their queue is shared by the whole process, so `toast()` and `snackbar()` do nothing during a server render. Call them from an event handler or a lifecycle hook that runs in the browser.
 
+To report a vulnerability, see the [security policy](SECURITY.md).
+
 ## Versioning
 
 Vectis UI follows [Semantic Versioning](https://semver.org/). While the version is still 0.x, a minor release can include breaking changes, so read the [changelog](CHANGELOG.md) before upgrading.
