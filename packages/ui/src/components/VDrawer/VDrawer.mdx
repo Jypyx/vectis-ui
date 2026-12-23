@@ -24,11 +24,11 @@ event puts the model back in step. `persistentBackdrop` and `persistentEscape` r
 routes exactly as on VDialog. `show()`, `close()` and `el` are exposed through a `ref`.
 
 The `<dialog>` is rendered only while it is needed. Unlike VDialog, it stays in the page after
-closing until it has slid out: `display` and `overlay` are transitioned with
-`transition-behavior: allow-discrete`, which keeps the closed drawer painted and in the top layer
-for the duration of the exit, and VDrawer removes the element once
-`getAnimations()` reports the transitions finished. Reopened during its exit, the same element
-slides back in. The closed drawer lets clicks through to the page it uncovers.
+closing until it has slid out: `data-shown` keeps the closed drawer displayed, `overlay`,
+transitioned with `transition-behavior: allow-discrete`, keeps it in the top layer for the
+duration of the exit, and VDrawer removes the element once `getAnimations()` reports the
+transitions finished. Reopened during its exit, the same element slides back in. The closed drawer
+lets clicks through to the page it uncovers.
 
 Engines without the `overlay` property (Safari, Firefox) take the drawer out of the top layer as
 soon as it closes: the backdrop disappears at once, and the drawer slides out above the page.

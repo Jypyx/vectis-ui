@@ -140,6 +140,17 @@ export const Default: Story = {
     expect(drawer.isConnected).toBe(true)
     await waitFor(() => expect(findDrawer(canvasElement)).toBeNull())
     await waitFor(() => expect(document.activeElement).toBe(trigger))
+
+    // The same exit when the model closes it, or a close request, which is what Escape makes.
+    for (const route of ['model', 'request']) {
+      await userEvent.click(trigger)
+      const reopened = await settled(canvasElement)
+      if (route === 'request') reopened.requestClose()
+      else await userEvent.click(within(reopened).getByRole('button', { name: 'Apply' }))
+      await waitFor(() => expect(reopened.open).toBe(false))
+      expect(reopened.getAnimations().length).toBeGreaterThan(0)
+      await waitFor(() => expect(findDrawer(canvasElement)).toBeNull())
+    }
   },
 }
 

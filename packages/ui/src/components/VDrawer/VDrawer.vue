@@ -241,12 +241,11 @@ defineExpose({
     box-shadow: var(--vectis-shadow-xl);
     font-family: var(--vectis-text-family);
     /*
-     * `display` and `overlay` switch at the END of the exit, which keeps the closed drawer
-     * painted, and in the top layer, while it slides out.
+     * `overlay` switches at the END of the exit, which keeps the closed drawer in the top layer
+     * while it slides out.
      */
     transition:
       translate var(--vectis-duration-slow) var(--vectis-ease-out),
-      display var(--vectis-duration-slow) allow-discrete,
       overlay var(--vectis-duration-slow) allow-discrete;
   }
 
@@ -310,11 +309,16 @@ defineExpose({
 
   /*
    * An indispensable guard: the display declared above beats the browser's own rule hiding a
-   * closed dialog. Through the exit, the transition holds `display` back, and a closed drawer
-   * sliding away lets clicks through to the page it uncovers.
+   * closed dialog, and a server-rendered drawer waits here for its first opening. Once shown it
+   * stays displayed until it is removed, its exit played: a transition of `display` would not
+   * hold it, Firefox and Safari dropping that one on a closing dialog.
    */
-  .v-drawer:not([open]) {
+  .v-drawer:not([open], [data-shown]) {
     display: none;
+  }
+
+  /* A closed drawer sliding away lets clicks through to the page it uncovers. */
+  .v-drawer:not([open]) {
     translate: var(--drawer-offset);
     pointer-events: none;
     transition-timing-function: var(--vectis-ease-in);

@@ -263,13 +263,14 @@ describe('VCarousel', () => {
     it('cuts the travel beyond one page and keeps it for a step', async () => {
       const { container, model } = mount({ slides: SIX })
       const scrollBy = vi.fn()
-      at(container, 0).scrollBy = scrollBy
+      const scrollTo = vi.fn()
+      Object.assign(at(container, 0), { scrollBy, scrollTo })
 
       await fireEvent.click(indicatorsOf(container)[5] as HTMLElement)
       await nextTick()
-      expect(scrollBy).toHaveBeenCalledWith({ left: 1500, top: 0, behavior: 'instant' })
+      expect(scrollTo).toHaveBeenCalledWith({ left: 1500, top: 0, behavior: 'instant' })
+      expect(scrollBy).not.toHaveBeenCalled()
 
-      scrollBy.mockClear()
       at(container, 5)
       model.value = 4
       await nextTick()
@@ -301,15 +302,17 @@ describe('VCarousel', () => {
       expect(root.style.getPropertyValue('--carousel-jump-dir')).toBe('-1')
     })
 
-    it('cuts a loop wrap, whatever asked for it', async () => {
+    it('cuts a loop wrap to an absolute position, whatever asked for it', async () => {
       const { container } = mount({ slides: SIX, attrs: 'loop', initial: 5 })
-      const scrollBy = vi.fn()
-      at(container, 5).scrollBy = scrollBy
+      const scrollTo = vi.fn()
+      const port = at(container, 5)
+      Object.defineProperty(port, 'scrollLeft', { value: 1500 })
+      port.scrollTo = scrollTo
       const next = container.querySelectorAll<HTMLButtonElement>('.v-carousel-control')[1]
 
       await fireEvent.click(next as HTMLElement)
       await nextTick()
-      expect(scrollBy).toHaveBeenCalledWith({ left: -1500, top: 0, behavior: 'instant' })
+      expect(scrollTo).toHaveBeenCalledWith({ left: 0, top: 0, behavior: 'instant' })
     })
 
     it('leaves a control step alone', async () => {

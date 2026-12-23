@@ -8,7 +8,8 @@ import type { Ref } from 'vue'
  * to the imperative open and close, and provides guarded dismissal where closedBy is absent.
  *
  * The element is rendered only while it is needed. With `exitTransition`, it outlives its
- * closing until the transitions it runs on the way out have finished.
+ * closing until the transitions it runs on the way out have finished, and carries `data-shown`
+ * from its first opening until it is removed: the stylesheet keeps it displayed by that.
  */
 export function useModalDialog(
   open: Ref<boolean>,
@@ -54,14 +55,26 @@ export function useModalDialog(
 
   // Close before v-if removes the element so the browser restores the invoker's focus.
   watch(open, (value) => {
-    if (!value) dialogEl.value?.close()
+    const dialog = dialogEl.value
+    if (!value) {
+      // The close event is queued, and `v-if` would remove the element before it comes.
+      if (options.exitTransition && dialog?.open) leaving.value = true
+      dialog?.close()
+    }
     // Reopened during its exit, the same element is shown again and its transitions reverse.
-    else if (dialogEl.value && !dialogEl.value.open) dialogEl.value.showModal()
+    else if (dialog && !dialog.open) dialog.showModal()
   })
 
   // @ssr
   // Template refs become available after mounting, including when hydrating an open dialog.
-  watch(dialogEl, (dialog) => dialog?.showModal(), { flush: 'post' })
+  watch(
+    dialogEl,
+    (dialog) => {
+      dialog?.showModal()
+      if (options.exitTransition) dialog?.setAttribute('data-shown', '')
+    },
+    { flush: 'post' },
+  )
 
   /*
    * Each closing is counted, so that the end of an exit interrupted by a reopening, then

@@ -305,6 +305,23 @@ export function useVirtualList(options: VirtualListOptions): VirtualList {
     { flush: 'post', immediate: true },
   )
 
+  // @fallback
+  // Vue takes the spacer after the window out before it inserts the next one, and Safari 26 lays
+  // a combobox's panel out in between: too short for that instant, the panel is scrolled back to
+  // the top. The position is read right before the rows change and given back right after.
+  let held = 0
+  watch(segments, () => {
+    held = options.scrollEl.value?.scrollTop ?? 0
+  })
+  watch(
+    segments,
+    () => {
+      const el = options.scrollEl.value
+      if (el && el.scrollTop < held) el.scrollTop = held
+    },
+    { flush: 'post' },
+  )
+
   // A row that leaves the window is dropped from the observer: the observer would otherwise keep
   // every row ever rendered alive, detached, for as long as the list lives.
   watch(

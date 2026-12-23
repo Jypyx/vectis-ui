@@ -325,6 +325,19 @@ function deltaTo(port: HTMLElement, index: number) {
   return { left: target.left - origin.left, top: target.top - origin.top }
 }
 
+/**
+ * Moves the scroller by `delta` at once. To an absolute position and not with `scrollBy`: a
+ * relative scroll leaves a smooth one still in flight running in Firefox, which then carries the
+ * port on past its destination and rests between two slides.
+ */
+function cutBy(port: HTMLElement, delta: { left: number; top: number }) {
+  port.scrollTo?.({
+    left: port.scrollLeft + delta.left,
+    top: port.scrollTop + delta.top,
+    behavior: 'instant',
+  })
+}
+
 /** Under a pixel on both axes is the scroller already being where it was asked to go. */
 const arrived = (delta: { left: number; top: number }) =>
   Math.abs(delta.left) < 1 && Math.abs(delta.top) < 1
@@ -362,7 +375,8 @@ function scrollToIndex(index: number, from = index) {
     jumpPhase.value = jumpPhase.value === 'a' ? 'b' : 'a'
   }
   settling.value = true
-  port.scrollBy?.(jump ? { left, top, behavior: 'instant' } : { left, top })
+  if (jump) cutBy(port, delta)
+  else port.scrollBy?.({ left, top })
 
   /*
    * A jump measures once more, a frame later, and corrects. A relative delta read while another
@@ -373,7 +387,7 @@ function scrollToIndex(index: number, from = index) {
   if (jump)
     requestAnimationFrame(() => {
       const again = deltaTo(port, index)
-      if (again && !arrived(again)) port.scrollBy?.({ ...again, behavior: 'instant' })
+      if (again && !arrived(again)) cutBy(port, again)
     })
 }
 
