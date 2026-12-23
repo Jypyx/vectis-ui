@@ -119,6 +119,9 @@ jobs:
     name: Play functions (${{ matrix.browser }})
     runs-on: ubuntu-latest
     continue-on-error: true
+    # About three minutes when all is well. A slow package mirror would otherwise hold the run, and
+    # every later one on main, for up to GitHub's six hours.
+    timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
