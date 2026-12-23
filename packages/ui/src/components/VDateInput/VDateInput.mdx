@@ -140,6 +140,13 @@ hint back.
 <VDateInput label="…" :error="errors.field" />
 ```
 
+## Loading the calendar
+
+VDatePicker is downloaded the first time a panel opens, so a page that shows closed fields does not pay
+for it. The panel shows a spinner meanwhile, and the focus enters the calendar once it is there. A
+download that fails is tried again on the next opening. To have it ready sooner, import VDatePicker
+yourself.
+
 ## Accessibility
 
 - When a panel exists, the field becomes a `role="combobox"` carrying `aria-haspopup="dialog"`,

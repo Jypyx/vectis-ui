@@ -5,11 +5,11 @@
  * bridge handles opening, dismissal and focus transfer into the grid.
  */
 
-import { computed, inject, provide, ref, watchEffect } from 'vue'
+import { computed, inject, provide, ref, shallowRef, watchEffect } from 'vue'
 
 import { inputGroupKey } from '../VInput/context'
 
-import VDatePicker from '../VDatePicker/VDatePicker.vue'
+import type VDatePicker from '../VDatePicker/VDatePicker.vue'
 import type {
   DatePickerDaySlotProps,
   DatePickerEvent,
@@ -42,6 +42,7 @@ import type { IconSource } from '../VIcon/types'
 import type { FieldLabelPosition } from '../VField/VField.vue'
 import VInput from '../VInput/VInput.vue'
 import VPopover from '../VPopover/VPopover.vue'
+import VSpinner from '../VSpinner/VSpinner.vue'
 
 import { useControlShape } from '../../composables/useControlShape'
 import { useRootAttrs } from '../../composables/useRootAttrs'
@@ -292,6 +293,16 @@ const panelRef = ref<InstanceType<typeof VPopover> | null>(null)
 const inputRef = ref<InstanceType<typeof VInput> | null>(null)
 const pickerRef = ref<InstanceType<typeof VDatePicker> | null>(null)
 
+/*
+ * The picker, downloaded on the first opening: a page of closed fields does not pay for it. An
+ * async component would do, but its ref holds the placeholder while it loads. A download that
+ * failed is tried again on the next opening.
+ */
+const DatePicker = shallowRef<typeof VDatePicker>()
+async function loadPicker() {
+  DatePicker.value ??= (await import('../VDatePicker/VDatePicker.vue')).default
+}
+
 /** The real input inside the field, which the mask and the caret work on. */
 const fieldEl = computed<HTMLInputElement | null>(() => inputRef.value?.el ?? null)
 
@@ -370,6 +381,7 @@ const {
   popupAttrs,
   closeAndFocus,
   focusField,
+  focusPanel,
   onFieldFocus,
   toggleFromIcon,
   onControlClick,
@@ -385,9 +397,13 @@ const {
   // repeated in a handler.
   disabled: () => resolvedDisabled.value || !hasPanel.value,
   focusInPanel: () => pickerRef.value?.focus(),
-  // The calendar stays mounted while the panel is closed, so it is put back on the days
-  // view both ways: a field that opens on focus never goes through `focus()`.
-  onOpen: () => pickerRef.value?.reset(),
+  lazyPicker: pickerRef,
+  // Once loaded, the calendar stays mounted while the panel is closed, so it is put back on the
+  // days view both ways: a field that opens on focus never goes through `focus()`.
+  onOpen: () => {
+    void loadPicker()
+    pickerRef.value?.reset()
+  },
   onClose: () => pickerRef.value?.reset(),
   // Beside a field one types into, the panel opens on focus WITHOUT taking it: typing
   // carries on in the field, and the down arrow remains the way into the grid.
@@ -511,7 +527,7 @@ function onFieldKeydown(event: KeyboardEvent) {
     onSeparator: padCurrentField,
     onArrowDown: () => {
       if (!open.value) return false
-      pickerRef.value?.focus()
+      focusPanel()
       return true
     },
     onEnter: closeAndFocus,
@@ -662,7 +678,8 @@ defineExpose({
       class="v-date-input-panel"
       @mousedown="onPanelMousedown"
     >
-      <VDatePicker
+      <DatePicker
+        v-if="DatePicker"
         ref="pickerRef"
         v-model="model"
         :selection="selection"
@@ -682,7 +699,8 @@ defineExpose({
         <template v-if="$slots.footer" #footer>
           <slot name="footer" :close="closeAndFocus" />
         </template>
-      </VDatePicker>
+      </DatePicker>
+      <VSpinner v-else-if="open" />
     </VPopover>
   </div>
 </template>
@@ -730,6 +748,10 @@ defineExpose({
   .v-popover-panel.v-date-input-panel {
     width: max-content;
     padding: 0;
+  }
+
+  .v-date-input-panel > .v-spinner {
+    margin: var(--vectis-space-4);
   }
 }
 </style>

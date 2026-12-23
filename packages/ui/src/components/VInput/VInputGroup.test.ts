@@ -1,4 +1,4 @@
-import { fireEvent, render } from '@testing-library/vue'
+import { fireEvent, render, waitFor } from '@testing-library/vue'
 import { describe, expect, it } from 'vite-plus/test'
 import { defineComponent, h, nextTick, ref } from 'vue'
 
@@ -309,6 +309,7 @@ describe('VInputGroup', () => {
         slots: { default: () => h(VDateInput, { showPicker: true }) },
       })
       await fireEvent.click(container.querySelector('.v-date-input-control') as HTMLElement)
+      await waitFor(() => expect(container.querySelector('.v-date-picker')).not.toBeNull())
 
       const navButtons = [
         ...container.querySelectorAll<HTMLElement>(

@@ -5,15 +5,16 @@
  * swatch at its start opens the picker in a panel; a text input cannot use popovertarget, so the
  * manual panel bridge handles opening, dismissal and focus transfer into the picker.
  */
-import { computed, inject, ref, watch } from 'vue'
+import { computed, inject, ref, shallowRef, watch } from 'vue'
 
-import VColorPicker from '../VColorPicker/VColorPicker.vue'
+import type VColorPicker from '../VColorPicker/VColorPicker.vue'
 import type { ColorFormat, ColorSwatch } from '../VColorPicker/VColorPicker.vue'
 import { formatColor, parseColor } from '../VColorPicker/color'
 import type { FieldLabelPosition } from '../VField/VField.vue'
 import VInput from '../VInput/VInput.vue'
 import { inputGroupKey } from '../VInput/context'
 import VPopover from '../VPopover/VPopover.vue'
+import VSpinner from '../VSpinner/VSpinner.vue'
 import { canClear } from '../../composables/useClearable'
 import { useControlShape } from '../../composables/useControlShape'
 import { useFieldPanel } from '../../composables/useFieldPanel'
@@ -133,6 +134,16 @@ const panelRef = ref<InstanceType<typeof VPopover> | null>(null)
 const inputRef = ref<InstanceType<typeof VInput> | null>(null)
 const pickerRef = ref<InstanceType<typeof VColorPicker> | null>(null)
 
+/*
+ * The picker, downloaded on the first opening: a page of closed fields does not pay for it. An
+ * async component would do, but its ref holds the placeholder while it loads. A download that
+ * failed is tried again on the next opening.
+ */
+const ColorPicker = shallowRef<typeof VColorPicker>()
+async function loadPicker() {
+  ColorPicker.value ??= (await import('../VColorPicker/VColorPicker.vue')).default
+}
+
 // A VInputGroup joins several controls into one object, so the shape of this field is the
 // row's decision rather than its own (VInput/context.ts).
 const group = inject(inputGroupKey, null)
@@ -156,6 +167,8 @@ const {
   field: inputRef,
   disabled: () => resolvedDisabled.value || !hasPanel.value,
   focusInPanel: () => pickerRef.value?.focus(),
+  lazyPicker: pickerRef,
+  onOpen: () => void loadPicker(),
 })
 
 const inputAttrs = popupAttrs(
@@ -301,7 +314,8 @@ defineExpose({
       class="v-color-input-panel"
       @mousedown="onPanelMousedown"
     >
-      <VColorPicker
+      <ColorPicker
+        v-if="ColorPicker"
         ref="pickerRef"
         v-model="model"
         :format="format"
@@ -311,6 +325,7 @@ defineExpose({
         hide-input
         @keydown="onPickerKeydown"
       />
+      <VSpinner v-else-if="open" />
     </VPopover>
   </div>
 </template>
@@ -380,6 +395,10 @@ defineExpose({
   .v-popover-panel.v-color-input-panel {
     inline-size: max-content;
     padding: 0;
+  }
+
+  .v-color-input-panel > .v-spinner {
+    margin: var(--vectis-space-4);
   }
 }
 </style>

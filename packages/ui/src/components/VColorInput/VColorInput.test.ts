@@ -101,11 +101,11 @@ describe('VColorInput', () => {
     })
 
     it('ArrowDown opens it from the field, and Escape closes it back to the field', async () => {
-      const { getByRole, field, isOpen } = renderInput()
+      const { findByRole, field, isOpen } = renderInput()
       field().focus()
       await fireEvent.keyDown(field(), { key: 'ArrowDown' })
       expect(isOpen()).toBe(true)
-      const saturation = getByRole('slider', { name: 'Saturation' })
+      const saturation = await findByRole('slider', { name: 'Saturation' })
       await waitFor(() => expect(document.activeElement).toBe(saturation))
       await fireEvent.keyDown(saturation, { key: 'Escape' })
       expect(isOpen()).toBe(false)
@@ -113,9 +113,9 @@ describe('VColorInput', () => {
     })
 
     it('the picker writes the value, and Enter on a track closes the panel', async () => {
-      const { value, getByRole, field, isOpen } = renderInput('', '#ff0000')
+      const { value, findByRole, getByRole, field, isOpen } = renderInput('', '#ff0000')
       await fireEvent.click(getByRole('button', { name: 'Open colour picker' }))
-      const hue = getByRole('slider', { name: 'Hue' })
+      const hue = await findByRole('slider', { name: 'Hue' })
       await fireEvent.update(hue, '120')
       expect(value.value).toBe('#00ff00')
       expect(field().value).toBe('#00ff00')
@@ -125,16 +125,17 @@ describe('VColorInput', () => {
     })
 
     it('holds the picker without its own text field', async () => {
-      const { getByRole, queryAllByRole } = renderInput()
+      const { findByRole, getByRole, queryAllByRole } = renderInput()
       await fireEvent.click(getByRole('button', { name: 'Open colour picker' }))
+      await findByRole('slider', { name: 'Hue' })
       expect(queryAllByRole('textbox')).toHaveLength(0)
       expect(queryAllByRole('combobox')).toHaveLength(1)
     })
 
     it('passes swatches and alpha down', async () => {
-      const { getByRole } = renderInput('alpha :swatches="[\'#ff0000\']"')
+      const { findByRole, getByRole } = renderInput('alpha :swatches="[\'#ff0000\']"')
       await fireEvent.click(getByRole('button', { name: 'Open colour picker' }))
-      expect(getByRole('slider', { name: 'Opacity' })).toBeTruthy()
+      expect(await findByRole('slider', { name: 'Opacity' })).toBeTruthy()
       expect(getByRole('radio', { name: '#ff0000' })).toBeTruthy()
     })
   })

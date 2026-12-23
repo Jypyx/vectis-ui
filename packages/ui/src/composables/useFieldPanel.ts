@@ -29,6 +29,8 @@ export interface UseFieldPanelOptions {
   disabled: () => boolean
   /** Moves the focus INTO the open panel: where in it is the component's business. */
   focusInPanel: () => void
+  /** The picker, for a component that only loads it on the first opening: the focus waits for it. */
+  lazyPicker?: Ref<unknown>
   /** What the component needs to do as the panel opens: prepare a draft, reset a step. */
   onOpen?: () => void
   /** What it needs to do as the panel closes: clear an announcement, for instance. */
@@ -67,6 +69,23 @@ export function useFieldPanel(options: UseFieldPanelOptions) {
     focusFrame = 0
   }
 
+  // Focus asked for before the picker has arrived, given to it when it does.
+  let focusPending = false
+
+  /** Moves the focus into the panel, now or as soon as there is something in it to take it. */
+  function focusPanel() {
+    focusPending = options.lazyPicker?.value === null
+    if (!focusPending) options.focusInPanel()
+  }
+
+  watch(
+    () => options.lazyPicker?.value,
+    () => {
+      if (focusPending) focusPanel()
+    },
+    { flush: 'post' },
+  )
+
   function openPanel(moveFocus = !openOnFocus()) {
     if (options.disabled() || open.value) return
     options.onOpen?.()
@@ -78,7 +97,7 @@ export function useFieldPanel(options: UseFieldPanelOptions) {
       cancelFocusFrame()
       focusFrame = requestAnimationFrame(() => {
         focusFrame = 0
-        options.focusInPanel()
+        focusPanel()
       })
     }
   }
@@ -86,6 +105,7 @@ export function useFieldPanel(options: UseFieldPanelOptions) {
   /** Closes the panel and leaves the focus where it is: the focus has already gone elsewhere. */
   function closePanel() {
     cancelFocusFrame()
+    focusPending = false
     if (!open.value) return
     options.panelRef.value?.close()
     options.onClose?.()
@@ -217,6 +237,7 @@ export function useFieldPanel(options: UseFieldPanelOptions) {
     closePanel,
     closeAndFocus,
     focusField,
+    focusPanel,
     onFieldFocus,
     toggleFromIcon,
     onControlClick,

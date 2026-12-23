@@ -5,6 +5,9 @@ import { computed, ref } from 'vue'
 import { storyText } from '../../stories/storyText'
 import VButton from '../VButton/VButton.vue'
 import type { DatePickerRange } from '../VDatePicker/VDatePicker.vue'
+// Already there when a story opens the panel: the test server compiles a module on demand, which
+// can outlast the wait of a play function.
+import '../VDatePicker/VDatePicker.vue'
 import VDateInput from './VDateInput.vue'
 
 const t = storyText({

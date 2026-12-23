@@ -1,4 +1,4 @@
-import { fireEvent, render } from '@testing-library/vue'
+import { fireEvent, render, waitFor } from '@testing-library/vue'
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 import { defineComponent, h, nextTick, ref } from 'vue'
 
@@ -68,15 +68,14 @@ describe('VDateInput — default', () => {
 
     // `mode` is not supplied: falling back to read-only is the expected behaviour, not a
     // mistake by the consumer.
-    const { container, getByRole } = render(VDateInput, {
+    const { container, findByRole } = render(VDateInput, {
       props: { selection: 'range', modelValue: { start: '2026-06-19', end: '2026-06-26' } },
     })
     expect(warn).not.toHaveBeenCalled()
     const input = container.querySelector('input') as HTMLInputElement
     expect(input.readOnly).toBe(true)
     await fireEvent.click(container.querySelector('.v-date-input-control') as HTMLElement)
-    await nextTick()
-    expect(getByRole('grid')).toBeTruthy()
+    expect(await findByRole('grid')).toBeTruthy()
   })
 
   it('warns when mode="input" is explicitly requested outside a single selection', () => {
@@ -105,21 +104,23 @@ describe('VDateInput — picker mode', () => {
   })
 
   it('opens the panel on click and renders the grid', async () => {
-    const { container, getByRole } = mount({ modelValue: JUNE })
+    const { container, findByRole, getByRole } = mount({ modelValue: JUNE })
     const control = container.querySelector('.v-date-input-control') as HTMLElement
     await fireEvent.click(control)
-    await nextTick()
     expect(getByRole('dialog')).toBeTruthy()
-    expect(getByRole('grid')).toBeTruthy()
+    expect(await findByRole('grid')).toBeTruthy()
     expect(container.querySelector('input')?.getAttribute('aria-expanded')).toBe('true')
   })
 
   it('ignores showPicker (the calendar is the only route there)', async () => {
-    const { container, getByRole } = mount({ modelValue: JUNE, showPicker: false, clearable: true })
+    const { container, findByRole } = mount({
+      modelValue: JUNE,
+      showPicker: false,
+      clearable: true,
+    })
     expect(container.querySelector('button[aria-label="Clear date"]')).toBeTruthy()
     await fireEvent.click(container.querySelector('.v-date-input-control') as HTMLElement)
-    await nextTick()
-    expect(getByRole('grid')).toBeTruthy()
+    expect(await findByRole('grid')).toBeTruthy()
   })
 
   it('the panel is drawn on the shared surface', async () => {
@@ -136,10 +137,10 @@ describe('VDateInput — picker mode', () => {
   })
 
   it('selects a date, updates the model and closes (single)', async () => {
-    const { container, emitted, getByRole } = mount({ modelValue: JUNE })
+    const { container, emitted, findByRole } = mount({ modelValue: JUNE })
     await fireEvent.click(container.querySelector('.v-date-input-control') as HTMLElement)
-    await nextTick()
-    const day15 = [...getByRole('grid').querySelectorAll('.v-date-picker-day')].find(
+    const grid = await findByRole('grid')
+    const day15 = [...grid.querySelectorAll('.v-date-picker-day')].find(
       (b) => b.textContent?.trim() === '15' && !b.hasAttribute('data-outside'),
     ) as HTMLElement
     await fireEvent.click(day15)
@@ -154,10 +155,9 @@ describe('VDateInput — picker mode', () => {
     // VDatePicker's Enter calls preventDefault then closes (single mode); it then bubbles
     // to the root, where ArrowDown/Enter open. Without the composable's
     // `defaultPrevented` guard, the panel would reopen at once.
-    const { container, getByRole } = mount({ modelValue: JUNE })
+    const { container, findByRole } = mount({ modelValue: JUNE })
     await fireEvent.click(container.querySelector('.v-date-input-control') as HTMLElement)
-    await nextTick()
-    const grid = getByRole('grid')
+    const grid = await findByRole('grid')
     await fireEvent.keyDown(grid, { key: 'Enter', bubbles: true })
     await nextTick()
     expect(container.querySelector('.v-date-input-panel')?.hasAttribute('data-popover-open')).toBe(
@@ -197,15 +197,14 @@ describe('VDateInput — picker mode', () => {
     )
   })
 
-  // The calendar stays mounted behind a closed panel: without the reset, the months view
+  // Once loaded, the calendar stays mounted behind a closed panel: without the reset, the months view
   // a reader left open is what the next opening shows.
   it('reopens on the days view, whatever view the panel was closed on', async () => {
-    const { container, getByRole } = mount({ modelValue: JUNE })
+    const { container, findByRole } = mount({ modelValue: JUNE })
     const control = container.querySelector('.v-date-input-control') as HTMLElement
     const view = () => container.querySelector('.v-date-picker')?.getAttribute('data-view')
     await fireEvent.click(control)
-    await nextTick()
-    await fireEvent.click(getByRole('button', { expanded: false, name: /juin/i }))
+    await fireEvent.click(await findByRole('button', { expanded: false, name: /juin/i }))
     expect(view()).toBe('months')
 
     const root = container.querySelector('.v-date-input') as HTMLElement
@@ -346,16 +345,36 @@ describe('VDateInput — input mode', () => {
   })
 
   it('the down arrow moves the focus into the grid, without having stolen it on opening', async () => {
-    const { container, getByRole } = mount({ modelValue: JUNE, showPicker: true })
+    const { container, findByRole, getByRole } = mount({ modelValue: JUNE, showPicker: true })
     const input = container.querySelector('input') as HTMLInputElement
-    await fireEvent.focus(input)
-    await nextTick()
-    expect(container.querySelector('.v-date-input-panel')?.hasAttribute('data-popover-open')).toBe(
-      true,
-    )
+    input.focus()
+    await findByRole('grid')
+    expect(document.activeElement).toBe(input)
     await fireEvent.keyDown(input, { key: 'ArrowDown', bubbles: true })
-    await nextTick()
     expect(getByRole('grid').contains(document.activeElement)).toBe(true)
+  })
+
+  it('the calendar only loads on the first opening, and a focus asked for meanwhile waits', async () => {
+    const { container, findByRole, queryByRole } = mount({ modelValue: JUNE, showPicker: true })
+    const input = container.querySelector('input') as HTMLInputElement
+    await new Promise((resolve) => setTimeout(resolve, 20))
+    expect(container.querySelector('.v-date-picker')).toBeNull()
+
+    input.focus()
+    await fireEvent.keyDown(input, { key: 'ArrowDown', bubbles: true })
+    expect(queryByRole('grid')).toBeNull()
+    const grid = await findByRole('grid')
+    await waitFor(() => expect(grid.contains(document.activeElement)).toBe(true))
+  })
+
+  it('a panel closed before the calendar arrives keeps the focus in the field', async () => {
+    const { container } = mount({ modelValue: JUNE, showPicker: true })
+    const input = container.querySelector('input') as HTMLInputElement
+    input.focus()
+    await fireEvent.keyDown(input, { key: 'ArrowDown', bubbles: true })
+    await fireEvent.keyDown(input, { key: 'Escape', bubbles: true })
+    await new Promise((resolve) => setTimeout(resolve, 50))
+    expect(document.activeElement).toBe(input)
   })
 
   it('Escape closes without the focus handed back to the field reopening the panel', async () => {
@@ -371,11 +390,11 @@ describe('VDateInput — input mode', () => {
   })
 
   it('selecting a day closes the panel for good', async () => {
-    const { container, emitted, getByRole } = mount({ modelValue: JUNE, showPicker: true })
+    const { container, emitted, findByRole } = mount({ modelValue: JUNE, showPicker: true })
     const input = container.querySelector('input') as HTMLInputElement
     await fireEvent.focus(input)
-    await nextTick()
-    const day15 = [...getByRole('grid').querySelectorAll('.v-date-picker-day')].find(
+    const grid = await findByRole('grid')
+    const day15 = [...grid.querySelectorAll('.v-date-picker-day')].find(
       (b) => b.textContent?.trim() === '15' && !b.hasAttribute('data-outside'),
     ) as HTMLElement
     await fireEvent.click(day15)
@@ -535,12 +554,13 @@ describe('VDateInput — development warnings and the mask keys', () => {
     vi.restoreAllMocks()
   })
 
-  it('says min > max ONCE, under its own name, with the calendar mounted in its panel', () => {
+  it('says min > max ONCE, under its own name, with the calendar mounted in its panel', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
     const { container } = render(VDateInput, {
       props: { mode: 'picker', min: '2026-06-30', max: '2026-06-01' },
     })
-    expect(container.querySelector('.v-date-picker')).not.toBeNull()
+    await fireEvent.click(container.querySelector('.v-date-input-control') as HTMLElement)
+    await waitFor(() => expect(container.querySelector('.v-date-picker')).not.toBeNull())
     const said = warn.mock.calls.map(String).filter((line) => line.includes('falls after max'))
     expect(said).toHaveLength(1)
     expect(said[0]).toMatch(/^\[VDateInput\]/)

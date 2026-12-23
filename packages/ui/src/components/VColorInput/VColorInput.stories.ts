@@ -3,6 +3,9 @@ import { expect, userEvent, waitFor, within } from 'storybook/test'
 import { ref } from 'vue'
 
 import { storyText } from '../../stories/storyText'
+// Already there when a story opens the panel: the test server compiles a module on demand, which
+// can outlast the wait of a play function.
+import '../VColorPicker/VColorPicker.vue'
 import VColorInput from './VColorInput.vue'
 
 const t = storyText({
@@ -81,7 +84,7 @@ export const Default: Story = {
 
     await userEvent.click(canvas.getByRole('button', { name: 'Open colour picker' }))
     await waitFor(() => expect(field).toHaveAttribute('aria-expanded', 'true'))
-    const saturation = within(document.body).getByRole('slider', { name: 'Saturation' })
+    const saturation = await within(document.body).findByRole('slider', { name: 'Saturation' })
     await waitFor(() => expect(saturation).toHaveFocus())
     await userEvent.keyboard('{ArrowDown}')
     await waitFor(() => expect(field).toHaveValue('#fc0000'))
