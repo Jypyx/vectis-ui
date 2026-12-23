@@ -1,5 +1,6 @@
 import { computed, watchEffect, type ComputedRef, type Ref } from 'vue'
 
+import { field as fieldMessages } from '../i18n/en/field'
 import { useMessages } from '../i18n/state'
 
 /** The least this needs of the real control; the two kinds of field both offer it. */
@@ -21,7 +22,7 @@ export function useTextLimit(options: {
 }): { counterText: ComputedRef<string>; over: ComputedRef<boolean> } {
   const length = computed(() => options.text().length)
   const max = computed(() => options.maxlength())
-  const m = useMessages()
+  const m = useMessages({ field: fieldMessages })
 
   // Without it the effect would clear the validity on every re-run, erasing a consumer's own
   // `setCustomValidity` the moment an unrelated prop such as `maxlength` changed, and letting

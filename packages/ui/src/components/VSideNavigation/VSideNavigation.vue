@@ -13,6 +13,7 @@ import { sideNavigationKey } from './context'
 
 import { arrowNavigate } from '../../utils/arrowNav'
 import { useAriaLabel } from '../../composables/useAriaLabel'
+import { sideNavigation as sideNavigationMessages } from '../../i18n/en/sideNavigation'
 import { useMessages } from '../../i18n/state'
 
 /** The height of the rows: 32 or 40 pixels. */
@@ -60,7 +61,7 @@ defineSlots<{
   default(): unknown
 }>()
 
-const m = useMessages()
+const m = useMessages({ sideNavigation: sideNavigationMessages })
 const ariaLabel = useAriaLabel(() => props.label ?? m.value.sideNavigation.label)
 
 // The name shared by the first level's sections. Each item mints another for its own children,

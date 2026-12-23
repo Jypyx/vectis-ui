@@ -15,6 +15,7 @@ import { iconProps } from '../VIcon/iconProps'
 import { check as checkMark } from '../VIcon/icons/check'
 import { close as closeIcon } from '../VIcon/icons/close'
 import type { IconSource } from '../VIcon/types'
+import { common as commonMessages } from '../../i18n/en/common'
 import { useMessages } from '../../i18n/state'
 
 import { useInertLink } from '../../composables/useInertLink'
@@ -117,7 +118,7 @@ const props = withDefaults(defineProps<ChipProps>(), {
   disabled: false,
 })
 
-const m = useMessages()
+const m = useMessages({ common: commonMessages })
 const resolvedDismissLabel = computed(() => props.dismissLabel ?? m.value.common.dismiss)
 
 /**

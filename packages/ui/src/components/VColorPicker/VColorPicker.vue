@@ -13,6 +13,7 @@ import VInput from '../VInput/VInput.vue'
 import VSelect from '../VSelect/VSelect.vue'
 import { colorize as colorizeIcon } from '../VIcon/icons/colorize'
 import { useAriaLabel } from '../../composables/useAriaLabel'
+import { colorPicker as colorPickerMessages } from '../../i18n/en/colorPicker'
 import { useLocale, useMessages } from '../../i18n/state'
 import { clamp } from '../../utils/number'
 import { COLOR_FORMATS, formatColor, hsvToRgb, parseColor, rgbToHsv, sameColor } from './color'
@@ -71,7 +72,7 @@ const props = withDefaults(defineProps<ColorPickerProps>(), {
 /** The colour, written in `format`, or `null` when none has been chosen. */
 const model = defineModel<string | null>({ default: null })
 
-const m = useMessages()
+const m = useMessages({ colorPicker: colorPickerMessages })
 const locale = useLocale()
 const ariaLabel = useAriaLabel(() => props.label ?? m.value.colorPicker.label)
 

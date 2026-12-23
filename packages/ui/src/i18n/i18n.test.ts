@@ -27,7 +27,7 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-const messages = () => useMessages().value
+const messages = () => useMessages(en).value
 const namespaces = Object.keys(en) as (keyof Messages)[]
 
 describe('dictionary parity', () => {
@@ -273,7 +273,7 @@ describe('an override with a hole in it', () => {
     const holes = { common: { clear: undefined, loading: '', dismiss: null } }
     registerMessages('en', holes as unknown as Parameters<typeof registerMessages>[1])
     setLocale('en-US')
-    const common = useMessages().value.common
+    const common = useMessages(en).value.common
     expect(common.clear).toBe(en.common.clear)
     expect(common.loading).toBe(en.common.loading)
     expect(common.dismiss).toBe(en.common.dismiss)

@@ -39,6 +39,7 @@ import { useRootAttrs } from '../../composables/useRootAttrs'
 import { useVirtualList, type VirtualSegment } from '../../composables/useVirtualList'
 
 import { useTimer } from '../../composables/useTimer'
+import { dataTable as dataTableMessages } from '../../i18n/en/dataTable'
 import { useLocale, useMessages } from '../../i18n/state'
 
 /** How a column's content is aligned. */
@@ -282,7 +283,7 @@ const props = withDefaults(defineProps<DataTableProps<Row>>(), {
   hasMore: false,
 })
 
-const m = useMessages()
+const m = useMessages({ dataTable: dataTableMessages })
 const vectisLocale = useLocale()
 const resolvedLoadingText = computed(() => props.loadingText ?? m.value.dataTable.loading)
 const resolvedSearchPlaceholder = computed(

@@ -8,6 +8,7 @@ import { computed } from 'vue'
 
 import VTypography from '../VTypography/VTypography.vue'
 
+import { calendar as calendarMessages } from '../../i18n/en/calendar'
 import { useMessages } from '../../i18n/state'
 
 import { hueOf } from './color'
@@ -72,7 +73,7 @@ defineSlots<{
   default?(props: CalendarEventSlotProps<E>): unknown
 }>()
 
-const m = useMessages()
+const m = useMessages({ calendar: calendarMessages })
 
 /*
  * A colour given by the consumer is used as it stands; otherwise a hue is derived from the

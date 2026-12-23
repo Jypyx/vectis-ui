@@ -9,6 +9,7 @@ import { computed, ref } from 'vue'
 import type { ButtonHTMLAttributes } from 'vue'
 
 import { useRootAttrs } from '../../composables/useRootAttrs'
+import { splitButton as splitButtonMessages } from '../../i18n/en/splitButton'
 import { useMessages } from '../../i18n/state'
 
 import VButton from '../VButton/VButton.vue'
@@ -116,7 +117,7 @@ defineSlots<{
 defineOptions({ inheritAttrs: false })
 
 const { rootClass, rootStyle, forwardedAttrs } = useRootAttrs()
-const m = useMessages()
+const m = useMessages({ splitButton: splitButtonMessages })
 const menuText = computed(() => props.menuLabel ?? m.value.splitButton.menu)
 
 const mainRef = ref<InstanceType<typeof VButton> | null>(null)

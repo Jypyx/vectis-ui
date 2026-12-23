@@ -14,6 +14,8 @@ import { dismissToast, toasts, type ToastItem, type ToastPlacement } from './sta
 import { useAriaLabel } from '../../composables/useAriaLabel'
 import { useLiveAnnouncer } from '../../composables/useLiveAnnouncer'
 import { topModal } from '../../composables/openModals'
+import { common as commonMessages } from '../../i18n/en/common'
+import { toaster as toasterMessages } from '../../i18n/en/toaster'
 import { useMessages } from '../../i18n/state'
 
 interface ToasterProps {
@@ -40,7 +42,7 @@ const props = withDefaults(defineProps<ToasterProps>(), {
   label: undefined,
 })
 
-const m = useMessages()
+const m = useMessages({ common: commonMessages, toaster: toasterMessages })
 const ariaLabel = useAriaLabel(() => props.label ?? m.value.toaster.label)
 const resolvedCloseLabel = computed(() => props.closeLabel ?? m.value.common.close)
 

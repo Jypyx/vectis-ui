@@ -14,6 +14,7 @@ import type {
   ListboxOption,
   ListboxOverflowSlotProps,
 } from '../../types'
+import { common as commonMessages } from '../../i18n/en/common'
 import { useMessages } from '../../i18n/state'
 
 interface ListboxValuesProps {
@@ -62,7 +63,7 @@ defineSlots<{
   overflow?(props: ListboxOverflowSlotProps): unknown
 }>()
 
-const m = useMessages()
+const m = useMessages({ common: commonMessages })
 
 // Unfolded, the reader is working on the selection, and every value must be there to be seen
 // and taken back. `max: 0` means no limit, as on VAvatarGroup: a truthiness test, never

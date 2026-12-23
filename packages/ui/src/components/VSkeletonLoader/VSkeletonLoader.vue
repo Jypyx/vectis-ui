@@ -5,6 +5,7 @@
  */
 import { computed } from 'vue'
 
+import { common as commonMessages } from '../../i18n/en/common'
 import { useMessages } from '../../i18n/state'
 import { cssSize } from '../../utils/css'
 
@@ -84,7 +85,7 @@ const count = computed(() =>
 // it.
 const announced = computed(() => props.announce || Boolean(props.label))
 
-const m = useMessages()
+const m = useMessages({ common: commonMessages })
 // The dictionary must never be read directly in the body of `setup`: the value would be
 // captured once and would stop following a later change of language.
 const resolvedLabel = computed(() => props.label || m.value.common.loading)

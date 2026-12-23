@@ -11,6 +11,7 @@ import { iconProps } from '../VIcon/iconProps'
 import { open_in_new as openInNewIcon } from '../VIcon/icons/open_in_new'
 import type { IconSource } from '../VIcon/types'
 import { useInertLink } from '../../composables/useInertLink'
+import { link as linkMessages } from '../../i18n/en/link'
 import { useMessages } from '../../i18n/state'
 
 /**
@@ -66,7 +67,7 @@ defineSlots<{
 }>()
 
 const attrs = useAttrs()
-const m = useMessages()
+const m = useMessages({ link: linkMessages })
 
 const link = useInertLink({
   href: () => props.href,

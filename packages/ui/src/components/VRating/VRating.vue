@@ -12,6 +12,7 @@ import VIcon from '../VIcon/VIcon.vue'
 import { iconProps } from '../VIcon/iconProps'
 import { star as starIcon } from '../VIcon/icons/star'
 import type { IconSource } from '../VIcon/types'
+import { rating as ratingMessages } from '../../i18n/en/rating'
 import { useLocale, useMessages } from '../../i18n/state'
 import { customColorStyle } from '../../utils/css'
 import { clamp } from '../../utils/number'
@@ -102,7 +103,7 @@ const props = withDefaults(defineProps<RatingProps>(), {
 const model = defineModel<number | null>({ default: null })
 
 const attrs = useAttrs()
-const m = useMessages()
+const m = useMessages({ rating: ratingMessages })
 const locale = useLocale()
 
 const isInvalid = computed(() => props.invalid || !!props.error)

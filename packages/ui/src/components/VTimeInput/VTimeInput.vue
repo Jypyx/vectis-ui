@@ -58,6 +58,9 @@ import { useFieldPanel } from '../../composables/useFieldPanel'
 import { canClear } from '../../composables/useClearable'
 import { iconStartListener } from '../../composables/useIconClickHandlers'
 import { useMaskedField } from '../../composables/useMaskedField'
+import { common as commonMessages } from '../../i18n/en/common'
+import { timePicker as timePickerMessages } from '../../i18n/en/timePicker'
+import { timeInput as timeInputMessages } from '../../i18n/en/timeInput'
 import { useMessages, useResolvedLocale } from '../../i18n/state'
 
 /**
@@ -516,7 +519,11 @@ function clearValue() {
   emit('clear')
 }
 
-const m = useMessages()
+const m = useMessages({
+  common: commonMessages,
+  timePicker: timePickerMessages,
+  timeInput: timeInputMessages,
+})
 
 // @core
 /**

@@ -50,6 +50,7 @@ import { useFieldPanel } from '../../composables/useFieldPanel'
 import { canClear } from '../../composables/useClearable'
 import { iconStartListener } from '../../composables/useIconClickHandlers'
 import { useMaskedField } from '../../composables/useMaskedField'
+import { dateInput as dateInputMessages } from '../../i18n/en/dateInput'
 import { useMessages, useResolvedLocale } from '../../i18n/state'
 
 /** Where the calendar opens relative to the field. */
@@ -540,7 +541,7 @@ const clearVisible = computed(() =>
 const endIcon = computed<IconSource | undefined>(() =>
   hasPanel.value ? props.pickerIcon : undefined,
 )
-const m = useMessages()
+const m = useMessages({ dateInput: dateInputMessages })
 
 // @a11y @devwarn
 // Defined even when no icon is rendered: VInput warns at setup about a clickable icon without a

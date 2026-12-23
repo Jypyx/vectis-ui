@@ -15,6 +15,7 @@ import type { IconSource } from '../VIcon/types'
 import { partitionAttrs } from '../../utils/attrs'
 import { isDev } from '../../utils/env'
 
+import { inputOTP as inputOTPMessages } from '../../i18n/en/inputOTP'
 import { useMessages } from '../../i18n/state'
 
 /** The height of the boxes: 32, 40 or 48 pixels. */
@@ -97,7 +98,7 @@ const props = withDefaults(defineProps<InputOTPProps>(), {
   labelPosition: 'top',
 })
 
-const m = useMessages()
+const m = useMessages({ inputOTP: inputOTPMessages })
 
 // @a11y
 /*

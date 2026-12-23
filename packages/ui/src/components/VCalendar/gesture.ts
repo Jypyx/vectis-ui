@@ -8,6 +8,7 @@ import type { Ref } from 'vue'
 
 import { isRtl as isElementRtl } from '../../utils/direction'
 
+import { calendar as calendarMessages } from '../../i18n/en/calendar'
 import { useMessages } from '../../i18n/state'
 
 import { EDGE_BAND, useEdgeStep } from './edgeStep'
@@ -146,7 +147,7 @@ export interface CalendarGestureOptions<E extends CalendarEvent, G extends Gestu
 export function useCalendarGesture<E extends CalendarEvent, G extends GestureBase>(
   options: CalendarGestureOptions<E, G>,
 ) {
-  const m = useMessages()
+  const m = useMessages({ calendar: calendarMessages })
   const gesture = ref<G | null>(null) as Ref<G | null>
 
   /** True while a card is being held by the keyboard rather than dragged by a pointer. */

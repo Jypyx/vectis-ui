@@ -24,6 +24,7 @@ import { clamp } from '../../utils/number'
 import { resolveMatcher } from '../../utils/matcher'
 
 import { useAriaLabel } from '../../composables/useAriaLabel'
+import { pagination as paginationMessages } from '../../i18n/en/pagination'
 import { useMessages } from '../../i18n/state'
 
 /** How the pages that are not the current one are drawn. */
@@ -196,7 +197,7 @@ const emit = defineEmits<{
 
 // The prop wins over the dictionary, and above both, a consumer's own aria-label or
 // aria-labelledby still wins; that arbitration is what `useAriaLabel` is for.
-const m = useMessages()
+const m = useMessages({ pagination: paginationMessages })
 const ariaLabel = useAriaLabel(() => props.label ?? m.value.pagination.label)
 const resolvedPrevText = computed(() => props.prevText ?? m.value.pagination.previous)
 const resolvedNextText = computed(() => props.nextText ?? m.value.pagination.next)

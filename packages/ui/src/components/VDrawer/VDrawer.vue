@@ -13,6 +13,7 @@ import { close as closeIcon } from '../VIcon/icons/close'
 import VIconButton from '../VIconButton/VIconButton.vue'
 import VTypography from '../VTypography/VTypography.vue'
 import { useModalDialog } from '../../composables/useModalDialog'
+import { common as commonMessages } from '../../i18n/en/common'
 import { useMessages } from '../../i18n/state'
 import { cssSize } from '../../utils/css'
 
@@ -70,7 +71,7 @@ const props = withDefaults(defineProps<DrawerProps>(), {
   closeLabel: undefined,
 })
 
-const m = useMessages()
+const m = useMessages({ common: commonMessages })
 const resolvedCloseLabel = computed(() => props.closeLabel ?? m.value.common.close)
 
 /** Whether the drawer is showing. */

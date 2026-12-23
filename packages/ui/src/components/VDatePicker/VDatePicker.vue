@@ -42,6 +42,7 @@ import { hostWarnsKey } from '../../utils/hostWarns'
 import { resolveMatcher } from '../../utils/matcher'
 import { clamp } from '../../utils/number'
 import { useAriaLabel } from '../../composables/useAriaLabel'
+import { datePicker as datePickerMessages } from '../../i18n/en/datePicker'
 import { useMessages, useResolvedLocale } from '../../i18n/state'
 
 /** What a click selects: one date, a period between two, or a list of dates. */
@@ -203,7 +204,7 @@ const gridLabelId = useId()
 
 // The navigation labels have no prop of their own: the dictionary is the single place to change
 // them, globally or per language; see `src/i18n/`.
-const m = useMessages()
+const m = useMessages({ datePicker: datePickerMessages })
 // @a11y
 // A roleless box cannot carry an accessible name (axe: aria-prohibited-attr),
 // so the root is a named group: the VCarousel viewport arrangement.

@@ -1,236 +1,80 @@
 /**
- * English is the bundled fallback. Labels are also used by tests and play-function queries;
- * update those contracts when changing wording.
+ * The whole English dictionary, for a consumer reading it. A component imports its own sections
+ * from `./en/` instead, so that an application only carries the words it can show. Labels are also
+ * used by tests and play-function queries; update those contracts when changing wording.
  */
 
+import { breadcrumb } from './en/breadcrumb'
+import { calendar } from './en/calendar'
+import { carousel } from './en/carousel'
+import { colorInput } from './en/colorInput'
+import { colorPicker } from './en/colorPicker'
+import { combobox } from './en/combobox'
+import { commandPalette } from './en/commandPalette'
+import { common } from './en/common'
+import { dataTable } from './en/dataTable'
+import { dateInput } from './en/dateInput'
+import { datePicker } from './en/datePicker'
+import { field } from './en/field'
+import { fileInput } from './en/fileInput'
+import { filePicker } from './en/filePicker'
+import { hotkeys } from './en/hotkeys'
+import { inputOTP } from './en/inputOTP'
+import { link } from './en/link'
+import { meter } from './en/meter'
+import { meterGroup } from './en/meterGroup'
+import { numberInput } from './en/numberInput'
+import { pagination } from './en/pagination'
+import { progress } from './en/progress'
+import { rating } from './en/rating'
+import { resizable } from './en/resizable'
+import { select } from './en/select'
+import { sideNavigation } from './en/sideNavigation'
+import { slider } from './en/slider'
+import { snackbar } from './en/snackbar'
+import { splitButton } from './en/splitButton'
+import { stepper } from './en/stepper'
+import { tabs } from './en/tabs'
+import { timeInput } from './en/timeInput'
+import { timePicker } from './en/timePicker'
+import { toaster } from './en/toaster'
+import { treeView } from './en/treeView'
 import type { Messages } from './types'
 
 export const en: Messages = {
-  common: {
-    loading: 'Loading…',
-    clear: 'Clear',
-    close: 'Close',
-    dismiss: 'Remove',
-    remove: (name) => `Remove ${name}`,
-    cancel: 'Cancel',
-    confirm: 'OK',
-  },
-  pagination: {
-    label: 'Pagination',
-    first: 'First page',
-    previous: 'Previous page',
-    next: 'Next page',
-    last: 'Last page',
-    page: (page) => `Page ${page}`,
-  },
-  tabs: {
-    label: 'Tabs',
-    previous: 'Previous tabs',
-    next: 'Next tabs',
-  },
-  breadcrumb: {
-    label: 'Breadcrumb',
-    ellipsis: 'Show intermediate pages',
-  },
-  sideNavigation: { label: 'Navigation' },
-  link: { newTab: ', opens in a new tab' },
-  combobox: {
-    empty: 'No results',
-    clear: 'Clear selection',
-    create: (query) => `Create "${query}"`,
-  },
-  select: { clear: 'Clear selection' },
-  commandPalette: {
-    label: 'Command palette',
-    searchLabel: 'Search commands',
-    placeholder: 'Type a command or search…',
-    empty: 'No results',
-    navigate: 'Navigate',
-    choose: 'Select',
-  },
-  dataTable: {
-    empty: 'No data',
-    noResults: 'No results',
-    loading: 'Loading data…',
-    searchLabel: 'Search the table',
-    searchPlaceholder: 'Search…',
-    perPage: 'Rows per page',
-    perPageValue: (label, value) => `${label}: ${value}`,
-    selectAll: 'Select all',
-    selectRow: (index) => `Select row ${index}`,
-    // The plural is chosen right here, in the message itself. That one line is the whole
-    // of the design system's handling of plurals, and it is meant to be.
-    selection: (count) => `${count} item${count === 1 ? '' : 's'} selected`,
-    range: ({ start, end, total }) => `${start}–${end} of ${total}`,
-    pagination: 'Table pagination',
-  },
-  toaster: { label: 'Notifications' },
-  snackbar: { label: 'Confirmation', action: 'Undo' },
-  inputOTP: {
-    label: 'Verification code',
-    slot: (index, total) => `Character ${index} of ${total}`,
-  },
-  slider: {
-    value: 'Value',
-    start: 'Start',
-    end: 'End',
-    rangeStart: (label) => `${label} (start)`,
-    rangeEnd: (label) => `${label} (end)`,
-  },
-  field: {
-    limitExceeded: (max) => `Exceeds the limit of ${max} characters`,
-  },
-  progress: { percent: (percent) => `${percent}%`, label: 'Progress' },
-  meter: { label: 'Meter' },
-  meterGroup: { label: 'Breakdown' },
-  hotkeys: {
-    command: 'Command',
-    ctrl: 'Ctrl',
-    alt: 'Alt',
-    shift: 'Shift',
-    windows: 'Win',
-    super: 'Super',
-    enter: 'Enter',
-    escape: 'Esc',
-    space: 'Space',
-    backspace: 'Backspace',
-    delete: 'Del',
-    tab: 'Tab',
-    up: 'Up arrow',
-    down: 'Down arrow',
-    left: 'Left arrow',
-    right: 'Right arrow',
-    label: (keys) => `Keyboard shortcut: ${keys}`,
-  },
-  colorPicker: {
-    label: 'Colour picker',
-    saturation: 'Saturation',
-    brightness: 'Brightness',
-    areaValue: (saturation, brightness) => `Saturation ${saturation}, brightness ${brightness}`,
-    hue: 'Hue',
-    alpha: 'Opacity',
-    value: 'Colour value',
-    format: 'Colour format',
-    eyeDropper: 'Pick a colour from the screen',
-    swatches: 'Preset colours',
-  },
-  colorInput: {
-    clear: 'Clear colour',
-    openPicker: 'Open colour picker',
-    pickerLabel: 'Choose a colour',
-  },
-  datePicker: {
-    label: 'Date picker',
-    previousMonth: 'Previous month',
-    nextMonth: 'Next month',
-    previousYear: 'Previous year',
-    nextYear: 'Next year',
-    monthPicker: 'Choose month',
-    yearPicker: 'Choose year',
-  },
-  dateInput: {
-    clear: 'Clear date',
-    openPicker: 'Open calendar',
-    pickerLabel: 'Choose a date',
-  },
-  numberInput: {
-    increment: 'Increase',
-    decrement: 'Decrease',
-  },
-  splitButton: { menu: 'More options' },
-  rating: {
-    label: 'Rating',
-    empty: 'No rating',
-    value: (value, max) => `${value} out of ${max}`,
-  },
-  resizable: {
-    panel: (position) => `Panel ${position}`,
-  },
-  stepper: {
-    label: 'Progress',
-    completed: 'Completed',
-    error: 'Error',
-  },
-  treeView: {
-    label: 'Tree',
-    loadFailed: 'Could not load',
-    loadError: (label) => `Could not load the contents of ${label}`,
-  },
-  timePicker: {
-    label: 'Time picker',
-    meridiem: 'AM or PM',
-    am: 'AM',
-    pm: 'PM',
-    selectHour: 'Select hour',
-    selectMinutes: 'Select minutes',
-    choosingHour: 'Selecting the hour',
-    choosingMinutes: 'Selecting the minutes',
-    hour: 'Hour',
-    minutes: 'Minutes',
-    hourValue: (hour) => `${hour} o'clock`,
-    minutesValue: (minute) => (minute === 1 ? '1 minute' : `${minute} minutes`),
-  },
-  timeInput: {
-    clear: 'Clear time',
-    openPicker: 'Open time picker',
-    pickerLabel: 'Choose a time',
-    meridiemValue: (value) => `AM or PM: ${value}`,
-    maskPlaceholder: 'hh:mm',
-    unavailable: 'This time is not available.',
-  },
-  fileInput: {
-    openPicker: 'Choose files',
-    clear: 'Clear files',
-    files: (count) => `${count} file${count === 1 ? '' : 's'}`,
-    placeholder: 'No file selected',
-  },
-  filePicker: {
-    browse: 'Browse files',
-    or: 'or',
-    list: 'Selected files',
-  },
-  carousel: {
-    label: 'Carousel',
-    roleDescription: 'carousel',
-    slideRoleDescription: 'slide',
-    slides: 'Slides',
-    slide: (index, total) => `${index} of ${total}`,
-    previous: 'Previous slide',
-    next: 'Next slide',
-    indicators: 'Choose slide to display',
-  },
-  calendar: {
-    label: 'Calendar',
-    roleDescription: 'calendar',
-    today: 'Today',
-    view: 'View',
-    viewDay: 'Day',
-    view4Days: '4 days',
-    viewWeek: 'Week',
-    viewMonth: 'Month',
-    viewYear: 'Year',
-    viewCustom: (days) => `${days} days`,
-    previousDay: 'Previous day',
-    nextDay: 'Next day',
-    previousWeek: 'Previous week',
-    nextWeek: 'Next week',
-    previousMonth: 'Previous month',
-    nextMonth: 'Next month',
-    previousYear: 'Previous year',
-    nextYear: 'Next year',
-    previousPeriod: 'Previous period',
-    nextPeriod: 'Next period',
-    allDay: 'All day',
-    moreEvents: (count) => `+${count} more`,
-    openDay: (day) => `Open ${day}`,
-    untitled: '(No title)',
-    eventRoleDescription: 'event',
-    eventHint:
-      'Press Enter to open this event. Press Space to take hold of it, then the arrow keys to move it and Shift with the arrow keys to change when it ends.',
-    grabbed:
-      'Event held. Use the arrow keys to move it, Enter or Space to place it, Escape to cancel.',
-    dropped: 'Event placed.',
-    reverted: 'Move cancelled. The event is back where it was.',
-    movedTo: (title, when) => `${title} moved to ${when}.`,
-  },
+  common,
+  pagination,
+  tabs,
+  breadcrumb,
+  sideNavigation,
+  link,
+  combobox,
+  select,
+  commandPalette,
+  dataTable,
+  toaster,
+  snackbar,
+  inputOTP,
+  slider,
+  field,
+  progress,
+  meter,
+  meterGroup,
+  hotkeys,
+  colorPicker,
+  colorInput,
+  datePicker,
+  dateInput,
+  numberInput,
+  splitButton,
+  rating,
+  resizable,
+  stepper,
+  treeView,
+  timePicker,
+  timeInput,
+  fileInput,
+  filePicker,
+  carousel,
+  calendar,
 }

@@ -10,6 +10,7 @@ import { formatDateDisplay } from '../../utils/date'
 import { clamp } from '../../utils/number'
 import { formatTimeDisplay } from '../../utils/time'
 
+import { calendar as calendarMessages } from '../../i18n/en/calendar'
 import { useMessages } from '../../i18n/state'
 
 import VCalendarEvent from './VCalendarEvent.vue'
@@ -114,7 +115,7 @@ defineSlots<{
   'all-day-label'?(): unknown
 }>()
 
-const m = useMessages()
+const m = useMessages({ calendar: calendarMessages })
 const uid = useId()
 
 /** The hour each row stands for, as minutes since midnight. */

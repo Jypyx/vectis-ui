@@ -23,6 +23,7 @@ import VSeparator from '../VSeparator/VSeparator.vue'
 import { canClear } from '../../composables/useClearable'
 import { partitionAttrs } from '../../utils/attrs'
 import { useControlShape } from '../../composables/useControlShape'
+import { numberInput as numberInputMessages } from '../../i18n/en/numberInput'
 import { useMessages, useResolvedLocale } from '../../i18n/state'
 
 import { clamp, numberSeparators, parseNumber, scale, stepValue } from './number'
@@ -128,7 +129,7 @@ const emit = defineEmits<{
 /** The value, `null` while the field is empty. */
 const model = defineModel<number | null>({ default: null })
 
-const m = useMessages()
+const m = useMessages({ numberInput: numberInputMessages })
 const resolvedLocale = useResolvedLocale(() => props.locale)
 const incrementText = computed(() => props.incrementLabel ?? m.value.numberInput.increment)
 const decrementText = computed(() => props.decrementLabel ?? m.value.numberInput.decrement)

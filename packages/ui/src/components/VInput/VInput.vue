@@ -19,6 +19,7 @@ import { useClearable } from '../../composables/useClearable'
 import { useControlShape } from '../../composables/useControlShape'
 import { useRootAttrs } from '../../composables/useRootAttrs'
 import { useTextLimit } from '../../composables/useTextLimit'
+import { common as commonMessages } from '../../i18n/en/common'
 import { useMessages } from '../../i18n/state'
 import { joinIds } from '../../utils/ids'
 
@@ -232,7 +233,7 @@ const { size: resolvedSize, disabled: resolvedDisabled } = useControlShape(props
 
 // The prop keeps priority; what it falls back to is the dictionary, so the default
 // wording follows the language the design system is set to.
-const m = useMessages()
+const m = useMessages({ common: commonMessages })
 const resolvedClearLabel = computed(() => props.clearLabel ?? m.value.common.clear)
 
 const counterId = useId()

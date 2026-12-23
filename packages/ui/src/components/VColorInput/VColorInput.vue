@@ -18,6 +18,7 @@ import { canClear } from '../../composables/useClearable'
 import { useControlShape } from '../../composables/useControlShape'
 import { useFieldPanel } from '../../composables/useFieldPanel'
 import { useRootAttrs } from '../../composables/useRootAttrs'
+import { colorInput as colorInputMessages } from '../../i18n/en/colorInput'
 import { useMessages } from '../../i18n/state'
 
 /** The height of the field: 32, 40 or 48 pixels. */
@@ -125,7 +126,7 @@ defineSlots<{
 defineOptions({ inheritAttrs: false })
 const { rootClass, rootStyle, forwardedAttrs } = useRootAttrs()
 
-const m = useMessages()
+const m = useMessages({ colorInput: colorInputMessages })
 
 const rootEl = ref<HTMLElement | null>(null)
 const panelRef = ref<InstanceType<typeof VPopover> | null>(null)

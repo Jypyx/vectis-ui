@@ -41,6 +41,7 @@ import { iconStartListener } from '../../composables/useIconClickHandlers'
 import { selectionOf, useListbox } from '../../composables/useListbox'
 import { useRootAttrs } from '../../composables/useRootAttrs'
 import { useTypeahead } from '../../composables/useTypeahead'
+import { select as selectMessages } from '../../i18n/en/select'
 import { useMessages } from '../../i18n/state'
 
 /** One thing that can be chosen. */
@@ -203,7 +204,7 @@ const props = withDefaults(defineProps<SelectProps>(), {
   placement: 'bottom-start',
 })
 
-const m = useMessages()
+const m = useMessages({ select: selectMessages })
 const resolvedClearLabel = computed(() => props.clearLabel ?? m.value.select.clear)
 
 const emit = defineEmits<{

@@ -19,6 +19,7 @@ import { useControlShape } from '../../composables/useControlShape'
 import { useRootAttrs } from '../../composables/useRootAttrs'
 import { isDev } from '../../utils/env'
 import { clamp } from '../../utils/number'
+import { slider as sliderMessages } from '../../i18n/en/slider'
 import { useMessages, useResolvedLocale } from '../../i18n/state'
 
 /**
@@ -312,7 +313,7 @@ function labelTextAt(value: number): string {
  * Resolve the label against consumer ARIA attributes before deriving distinct range-thumb
  * names; an undefined prop must not erase their accessible name.
  */
-const m = useMessages()
+const m = useMessages({ slider: sliderMessages })
 const resolvedLabel = useAriaLabel(() => props.label)
 const startLabel = computed(() =>
   resolvedLabel.value ? m.value.slider.rangeStart(resolvedLabel.value) : m.value.slider.start,

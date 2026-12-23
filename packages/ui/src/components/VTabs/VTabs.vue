@@ -23,6 +23,7 @@ import { isRtl } from '../../utils/direction'
 
 import { useRootAttrs } from '../../composables/useRootAttrs'
 import { useAriaLabel } from '../../composables/useAriaLabel'
+import { tabs as tabsMessages } from '../../i18n/en/tabs'
 import { useMessages } from '../../i18n/state'
 
 /**
@@ -129,7 +130,7 @@ defineOptions({ inheritAttrs: false })
 const { rootClass, rootStyle, forwardedAttrs: listAttrs } = useRootAttrs()
 // The prop wins over the dictionary, and above both, a consumer's own aria-label or
 // aria-labelledby still wins; that arbitration is what `useAriaLabel` is for.
-const m = useMessages()
+const m = useMessages({ tabs: tabsMessages })
 const ariaLabel = useAriaLabel(() => props.label ?? m.value.tabs.label)
 const resolvedPrevLabel = computed(() => props.prevLabel ?? m.value.tabs.previous)
 const resolvedNextLabel = computed(() => props.nextLabel ?? m.value.tabs.next)

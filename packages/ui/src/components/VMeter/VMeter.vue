@@ -11,6 +11,8 @@ import { computed, useId } from 'vue'
 
 import { useAriaLabel, useLabelledBy } from '../../composables/useAriaLabel'
 import { useRootAttrs } from '../../composables/useRootAttrs'
+import { progress as progressMessages } from '../../i18n/en/progress'
+import { meter as meterMessages } from '../../i18n/en/meter'
 import { useLocale, useMessages } from '../../i18n/state'
 import { customColorStyle } from '../../utils/css'
 import { clamp } from '../../utils/number'
@@ -118,7 +120,7 @@ const props = withDefaults(defineProps<MeterProps>(), {
 })
 
 const { rootClass, rootStyle, forwardedAttrs } = useRootAttrs()
-const m = useMessages()
+const m = useMessages({ progress: progressMessages, meter: meterMessages })
 const locale = useLocale()
 const labelId = useId()
 

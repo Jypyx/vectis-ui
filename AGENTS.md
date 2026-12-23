@@ -8,7 +8,7 @@
 - `packages/ui/src/composables/`: shared reactive or DOM behaviour. `src/utils/`: pure, stateless helpers.
 - `packages/ui/src/types.ts`: types shared across unrelated components. Component-owned types stay with their component.
 - `packages/ui/src/tokens/`: typed DTCG token sources and themes. `src/styles/`: shared CSS recipes and layer ordering.
-- `packages/ui/src/i18n/`: typed message dictionaries and reactive locale configuration.
+- `packages/ui/src/i18n/`: typed message dictionaries and reactive locale configuration. A component passes the English sections it reads, imported from `en/`, to `useMessages`; importing the whole `en.ts` would ship it with every component.
 - `packages/ui/src/index.ts`: public exports. `src/icons.ts`: importable built-in icons.
 - `packages/ui/scripts/`: generators and package, CSS and size checks. `.storybook/`: Storybook configuration.
 - `apps/docs/`: statically generated Nuxt documentation site consuming the built library through `vectis-ui`.

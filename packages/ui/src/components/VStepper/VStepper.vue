@@ -13,6 +13,7 @@ import type { IconSource } from '../VIcon/types'
 import { check as checkIcon } from '../VIcon/icons/check'
 import { priority_high as priorityHighIcon } from '../VIcon/icons/priority_high'
 import type { ItemValue } from '../../types'
+import { stepper as stepperMessages } from '../../i18n/en/stepper'
 import { useMessages } from '../../i18n/state'
 
 /** Whether the steps run across or down. */
@@ -99,7 +100,7 @@ defineSlots<{
   indicator?(props: StepperIndicatorSlotProps): unknown
 }>()
 
-const m = useMessages()
+const m = useMessages({ stepper: stepperMessages })
 const resolvedLabel = computed(() => props.label ?? m.value.stepper.label)
 
 const activeIndex = computed(() =>

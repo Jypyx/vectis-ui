@@ -41,6 +41,7 @@ import { pad2 } from '../../utils/text'
 import { isDev } from '../../utils/env'
 import { hostWarnsKey } from '../../utils/hostWarns'
 import { useAriaLabel } from '../../composables/useAriaLabel'
+import { timePicker as timePickerMessages } from '../../i18n/en/timePicker'
 import { useMessages, useResolvedLocale } from '../../i18n/state'
 
 /** Whether the face shows a 12- or a 24-hour clock. */
@@ -120,7 +121,7 @@ defineSlots<{
   footer?(): unknown
 }>()
 
-const m = useMessages()
+const m = useMessages({ timePicker: timePickerMessages })
 // @a11y
 // A roleless box cannot carry an accessible name (axe: aria-prohibited-attr),
 // so the root is a named group: the VCarousel viewport arrangement.

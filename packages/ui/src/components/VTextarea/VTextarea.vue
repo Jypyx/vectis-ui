@@ -18,6 +18,7 @@ import { useClearable } from '../../composables/useClearable'
 import { useIconClickHandlers } from '../../composables/useIconClickHandlers'
 import { useRootAttrs } from '../../composables/useRootAttrs'
 import { useTextLimit } from '../../composables/useTextLimit'
+import { common as commonMessages } from '../../i18n/en/common'
 import { useMessages } from '../../i18n/state'
 
 /** The height of one line: 32, 40 or 48 pixels. */
@@ -192,7 +193,7 @@ const { rootClass, rootStyle, forwardedAttrs: restAttrs } = useRootAttrs()
 
 // The prop keeps priority; what it falls back to is the dictionary, so the default
 // wording follows the language the design system is set to.
-const m = useMessages()
+const m = useMessages({ common: commonMessages })
 const resolvedClearLabel = computed(() => props.clearLabel ?? m.value.common.clear)
 
 // Every length measurement goes through this projection: a value straight from an API or

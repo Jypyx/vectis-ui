@@ -23,6 +23,7 @@ import { useTimer } from '../../composables/useTimer'
 import { firstDayOfWeekFor, formatDateDisplay, formatDisplayRange } from '../../utils/date'
 import { hourCycleFor, minutesOf } from '../../utils/time'
 
+import { calendar as calendarMessages } from '../../i18n/en/calendar'
 import { useMessages, useResolvedLocale } from '../../i18n/state'
 
 import VCalendarMonth from './VCalendarMonth.vue'
@@ -205,7 +206,7 @@ defineSlots<{
   'all-day-label'?(): unknown
 }>()
 
-const m = useMessages()
+const m = useMessages({ calendar: calendarMessages })
 const { rootClass, rootStyle, forwardedAttrs } = useRootAttrs()
 
 const resolvedLocale = useResolvedLocale(() => props.locale)

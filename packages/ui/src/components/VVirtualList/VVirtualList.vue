@@ -10,6 +10,7 @@ import { computed, ref, toRaw, watch } from 'vue'
 import VSpinner from '../VSpinner/VSpinner.vue'
 import { useInfiniteScroll } from '../../composables/useInfiniteScroll'
 import { useVirtualList } from '../../composables/useVirtualList'
+import { common as commonMessages } from '../../i18n/en/common'
 import { useMessages } from '../../i18n/state'
 import { cssSize } from '../../utils/css'
 import { isDev } from '../../utils/env'
@@ -86,7 +87,7 @@ defineSlots<{
   loading?(): unknown
 }>()
 
-const m = useMessages()
+const m = useMessages({ common: commonMessages })
 const resolvedLoadingText = computed(() => props.loadingText ?? m.value.common.loading)
 
 const listEl = ref<HTMLElement | null>(null)

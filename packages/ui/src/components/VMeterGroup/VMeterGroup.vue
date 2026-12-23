@@ -8,6 +8,8 @@
 import { computed, useId } from 'vue'
 
 import { useAriaLabel, useLabelledBy } from '../../composables/useAriaLabel'
+import { progress as progressMessages } from '../../i18n/en/progress'
+import { meterGroup as meterGroupMessages } from '../../i18n/en/meterGroup'
 import { useLocale, useMessages } from '../../i18n/state'
 import VIcon from '../VIcon/VIcon.vue'
 import { iconProps } from '../VIcon/iconProps'
@@ -114,7 +116,7 @@ defineSlots<{
   'item-value'?(props: MeterGroupItemSlotProps): unknown
 }>()
 
-const m = useMessages()
+const m = useMessages({ progress: progressMessages, meterGroup: meterGroupMessages })
 const locale = useLocale()
 const labelId = useId()
 

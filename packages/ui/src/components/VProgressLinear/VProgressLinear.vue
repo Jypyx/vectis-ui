@@ -8,6 +8,7 @@ import { useId, useSlots } from 'vue'
 import { useAriaLabel, useLabelledBy } from '../../composables/useAriaLabel'
 import { useProgressValue } from '../../composables/useProgressValue'
 import { useRootAttrs } from '../../composables/useRootAttrs'
+import { progress as progressMessages } from '../../i18n/en/progress'
 import { useMessages } from '../../i18n/state'
 
 /** What the progress means, in colour. */
@@ -99,7 +100,7 @@ defineSlots<{
 /* The percent sign, and the non-breaking space French puts before it where English puts
    nothing, are a convention of the language: they belong in the dictionary rather than
    in this file. Any other format goes through the slot above. */
-const m = useMessages()
+const m = useMessages({ progress: progressMessages })
 
 const {
   max: normalizedMax,

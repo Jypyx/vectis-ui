@@ -46,6 +46,8 @@ import { canClear } from '../../composables/useClearable'
 import { iconStartListener } from '../../composables/useIconClickHandlers'
 
 import { useDebouncedSearch } from '../../composables/useDebouncedSearch'
+import { common as commonMessages } from '../../i18n/en/common'
+import { combobox as comboboxMessages } from '../../i18n/en/combobox'
 import { useMessages } from '../../i18n/state'
 
 /** One thing that can be chosen. */
@@ -263,7 +265,7 @@ const props = withDefaults(defineProps<ComboboxProps>(), {
   placement: 'bottom-start',
 })
 
-const m = useMessages()
+const m = useMessages({ common: commonMessages, combobox: comboboxMessages })
 const resolvedEmptyText = computed(() => props.emptyText ?? m.value.combobox.empty)
 const resolvedClearLabel = computed(() => props.clearLabel ?? m.value.combobox.clear)
 const resolvedLoadingText = computed(() => props.loadingText ?? m.value.common.loading)

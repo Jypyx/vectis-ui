@@ -37,6 +37,7 @@ import { clamp } from '../../utils/number'
 import { useAriaLabel } from '../../composables/useAriaLabel'
 import { useSlotNodes } from '../../composables/useSlotNodes'
 import { useTimer } from '../../composables/useTimer'
+import { carousel as carouselMessages } from '../../i18n/en/carousel'
 import { useMessages } from '../../i18n/state'
 
 /** How one slide gives way to the next: sliding, fading in place, or scaling down. */
@@ -201,7 +202,7 @@ defineSlots<{
  */
 const model = defineModel<number>({ default: 0 })
 
-const m = useMessages()
+const m = useMessages({ carousel: carouselMessages })
 const ariaLabel = useAriaLabel(() => props.label ?? m.value.carousel.label)
 const resolvedPrevLabel = computed(() => props.prevLabel ?? m.value.carousel.previous)
 const resolvedNextLabel = computed(() => props.nextLabel ?? m.value.carousel.next)

@@ -9,6 +9,7 @@ import { computed, onMounted, ref } from 'vue'
 import { DEFAULT_PLATFORM, capLabel, detectPlatform, parseHotkeys, resolveKeys } from './platform'
 import type { HotkeysPlatform } from './platform'
 import { useHotkeyListener } from '../../composables/useHotkeyListener'
+import { hotkeys as hotkeysMessages } from '../../i18n/en/hotkeys'
 import { useMessages } from '../../i18n/state'
 
 /** How a key cap is drawn. */
@@ -80,7 +81,7 @@ const emit = defineEmits<{
   trigger: [event: KeyboardEvent]
 }>()
 
-const m = useMessages()
+const m = useMessages({ hotkeys: hotkeysMessages })
 
 // @ssr
 /*

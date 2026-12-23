@@ -27,6 +27,8 @@ import VTypography from '../VTypography/VTypography.vue'
 import { useFileDrop } from '../../composables/useFileDrop'
 import { useFileField } from '../../composables/useFileField'
 import { useRootAttrs } from '../../composables/useRootAttrs'
+import { common as commonMessages } from '../../i18n/en/common'
+import { filePicker as filePickerMessages } from '../../i18n/en/filePicker'
 import { useLocale, useMessages } from '../../i18n/state'
 import { isDev } from '../../utils/env'
 import { fileKey, formatBytes, type FileRejection } from '../../utils/file'
@@ -207,7 +209,7 @@ const model = defineModel<File[]>({ default: () => [], get: (files) => files ?? 
 
 const { attrs, rootClass, rootStyle, forwardedAttrs } = useRootAttrs()
 
-const m = useMessages()
+const m = useMessages({ common: commonMessages, filePicker: filePickerMessages })
 const locale = useLocale()
 
 /*

@@ -6,18 +6,21 @@ import { computed, shallowRef, type ComputedRef, type ShallowRef } from 'vue'
 
 import { isDev } from '../utils/env'
 
-import { en } from './en'
 import type { Messages, MessagesInput } from './types'
 
 /** The language tag assumed until one is chosen. */
 export const DEFAULT_LOCALE = 'en-US'
 const DEFAULT_LANG = 'en'
 
-/** The dictionaries, filed under the LANGUAGE subtag alone; `en`, `fr`, `de`. */
-const registry = new Map<string, Messages>([[DEFAULT_LANG, en]])
+/**
+ * The words given to `registerMessages`, filed under the LANGUAGE subtag alone; `en`, `fr`, `de`.
+ * The bundled English is not among them: importing it here would ship all of it with every
+ * component. Each component brings its own sections to `useMessages`.
+ */
+const registry = new Map<string, MessagesInput>()
 
 const currentLocale = shallowRef<string>(DEFAULT_LOCALE)
-const currentMessages = shallowRef<Messages>(en)
+const currentMessages = shallowRef<MessagesInput>()
 
 /**
  * The language part of a tag: British English is filed under English. A tag that makes no
@@ -27,20 +30,16 @@ function langOf(locale: string): string {
   return locale.toLowerCase().split('-')[0] ?? locale
 }
 
-/**
- * The dictionary a tag resolves to, falling back to the default language. The last `?? en`
- * never fires: `registry` is seeded with `DEFAULT_LANG` and the only path that could remove it;
- * `registerMessages` passing `undefined`; puts `en` straight back instead of deleting.
- */
-function resolve(locale: string): Messages {
-  return registry.get(langOf(locale)) ?? registry.get(DEFAULT_LANG) ?? en
+/** The words registered for a tag, or failing that for the default language, if any. */
+function resolve(locale: string): MessagesInput | undefined {
+  return registry.get(langOf(locale)) ?? registry.get(DEFAULT_LANG)
 }
 
 /** Names that would reach into an object's own machinery instead of naming a section. */
 const FORBIDDEN_KEYS = new Set(['__proto__', 'constructor', 'prototype'])
 
-/** Lays a partial override over a complete dictionary. */
-function mergeMessages(base: Messages, patch: MessagesInput): Messages {
+/** Lays a partial override over the words registered before it. */
+function mergeMessages(base: MessagesInput, patch: MessagesInput): MessagesInput {
   const out: Record<string, object> = { ...base }
   for (const [namespace, section] of Object.entries(patch)) {
     // A dictionary parsed from a file can carry one of these as a namespace, and assigning to
@@ -59,7 +58,7 @@ function mergeMessages(base: Messages, patch: MessagesInput): Messages {
     })
     out[namespace] = { ...out[namespace], ...Object.fromEntries(words) }
   }
-  return out as unknown as Messages
+  return out
 }
 
 /**
@@ -83,7 +82,7 @@ function isValidTag(tag: string): boolean {
 export function setLocale(locale: string): void {
   if (!isValidTag(locale)) return
   const lang = langOf(locale)
-  if (isDev && !registry.has(lang)) {
+  if (isDev && lang !== DEFAULT_LANG && !registry.has(lang)) {
     console.warn(
       `[vectis] No dictionary registered for “${lang}”: the text stays in ` +
         `“${DEFAULT_LANG}”. French is shipped — import { fr } from 'vectis-ui' then ` +
@@ -107,21 +106,28 @@ export function registerMessages(lang: string, messages: MessagesInput | undefin
         `alone — registered under “${key}”, which covers all its regional variants.`,
     )
   }
-  if (messages === undefined) {
-    if (key === DEFAULT_LANG) registry.set(DEFAULT_LANG, en)
-    else registry.delete(key)
-  } else {
-    registry.set(key, mergeMessages(registry.get(key) ?? en, messages))
-  }
+  if (messages === undefined) registry.delete(key)
+  else registry.set(key, mergeMessages(registry.get(key) ?? {}, messages))
   currentMessages.value = resolve(currentLocale.value)
 }
 
 /**
- * Reading `.value.x` once in a `setup()` body FREEZES that word. Read it where the read
- * repeats: inside a `computed`, or in the template.
+ * The words of the locale in force for the sections given, which are the bundled English ones: a
+ * word nobody registered falls back to them.
+ *
+ * Reading `.value.x` once in a `setup()` body FREEZES that word. Read it where the read repeats:
+ * inside a `computed`, or in the template.
  */
-export function useMessages(): ShallowRef<Messages> {
-  return currentMessages
+export function useMessages<K extends keyof Messages>(
+  english: Pick<Messages, K>,
+): ComputedRef<Pick<Messages, K>> {
+  return computed(() => {
+    const registered = currentMessages.value
+    if (!registered) return english
+    const words = { ...english }
+    for (const section in english) words[section] = { ...english[section], ...registered[section] }
+    return words
+  })
 }
 
 /**

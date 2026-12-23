@@ -21,6 +21,7 @@ import {
 } from 'vue'
 
 import { useSlotNodes } from '../../composables/useSlotNodes'
+import { resizable as resizableMessages } from '../../i18n/en/resizable'
 import { useMessages } from '../../i18n/state'
 import { isRtl } from '../../utils/direction'
 import { isDev } from '../../utils/env'
@@ -75,7 +76,7 @@ defineSlots<{
   default(): unknown
 }>()
 
-const m = useMessages()
+const m = useMessages({ resizable: resizableMessages })
 const baseId = useId()
 const rootEl = ref<HTMLElement | null>(null)
 const horizontal = computed(() => props.orientation === 'horizontal')

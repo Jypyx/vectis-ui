@@ -27,6 +27,8 @@ import VCommandPaletteItem from './VCommandPaletteItem.vue'
 import { useHotkeyListener } from '../../composables/useHotkeyListener'
 import { useModalDialog } from '../../composables/useModalDialog'
 import { useDebouncedSearch } from '../../composables/useDebouncedSearch'
+import { common as commonMessages } from '../../i18n/en/common'
+import { commandPalette as commandPaletteMessages } from '../../i18n/en/commandPalette'
 import { useMessages } from '../../i18n/state'
 import { cssSize } from '../../utils/css'
 import { createNormalizedCache, normalizeText } from '../../utils/text'
@@ -185,7 +187,7 @@ defineSlots<{
 
 defineOptions({ inheritAttrs: false })
 
-const m = useMessages()
+const m = useMessages({ common: commonMessages, commandPalette: commandPaletteMessages })
 const resolvedLabel = computed(() => props.label ?? m.value.commandPalette.label)
 const resolvedSearchLabel = computed(() => props.searchLabel ?? m.value.commandPalette.searchLabel)
 const resolvedPlaceholder = computed(() => props.placeholder ?? m.value.commandPalette.placeholder)

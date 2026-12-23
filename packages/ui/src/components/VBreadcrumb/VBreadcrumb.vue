@@ -17,6 +17,7 @@ import VMenu from '../VMenu/VMenu.vue'
 import VMenuItem from '../VMenu/VMenuItem.vue'
 
 import { useAriaLabel } from '../../composables/useAriaLabel'
+import { breadcrumb as breadcrumbMessages } from '../../i18n/en/breadcrumb'
 import { useMessages } from '../../i18n/state'
 
 export interface BreadcrumbItem {
@@ -87,7 +88,7 @@ function follow(item: BreadcrumbItem, event: MouseEvent) {
   emit('navigate', item, event)
 }
 
-const m = useMessages()
+const m = useMessages({ breadcrumb: breadcrumbMessages })
 const ariaLabel = useAriaLabel(() => props.label ?? m.value.breadcrumb.label)
 const resolvedEllipsisLabel = computed(() => props.ellipsisLabel ?? m.value.breadcrumb.ellipsis)
 

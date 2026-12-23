@@ -1,0 +1,36 @@
+import type { Messages } from '../types'
+
+export const calendar: Messages['calendar'] = {
+  label: 'Calendar',
+  roleDescription: 'calendar',
+  today: 'Today',
+  view: 'View',
+  viewDay: 'Day',
+  view4Days: '4 days',
+  viewWeek: 'Week',
+  viewMonth: 'Month',
+  viewYear: 'Year',
+  viewCustom: (days) => `${days} days`,
+  previousDay: 'Previous day',
+  nextDay: 'Next day',
+  previousWeek: 'Previous week',
+  nextWeek: 'Next week',
+  previousMonth: 'Previous month',
+  nextMonth: 'Next month',
+  previousYear: 'Previous year',
+  nextYear: 'Next year',
+  previousPeriod: 'Previous period',
+  nextPeriod: 'Next period',
+  allDay: 'All day',
+  moreEvents: (count) => `+${count} more`,
+  openDay: (day) => `Open ${day}`,
+  untitled: '(No title)',
+  eventRoleDescription: 'event',
+  eventHint:
+    'Press Enter to open this event. Press Space to take hold of it, then the arrow keys to move it and Shift with the arrow keys to change when it ends.',
+  grabbed:
+    'Event held. Use the arrow keys to move it, Enter or Space to place it, Escape to cancel.',
+  dropped: 'Event placed.',
+  reverted: 'Move cancelled. The event is back where it was.',
+  movedTo: (title, when) => `${title} moved to ${when}.`,
+}

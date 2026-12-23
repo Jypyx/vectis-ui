@@ -20,6 +20,8 @@ import { useFileDrop } from '../../composables/useFileDrop'
 import { useFileField } from '../../composables/useFileField'
 import { iconStartListener } from '../../composables/useIconClickHandlers'
 import { useRootAttrs } from '../../composables/useRootAttrs'
+import { common as commonMessages } from '../../i18n/en/common'
+import { fileInput as fileInputMessages } from '../../i18n/en/fileInput'
 import { useLocale, useMessages } from '../../i18n/state'
 import { chipScaleFor } from '../../utils/chip'
 import { isDev } from '../../utils/env'
@@ -234,7 +236,7 @@ const { rootClass, rootStyle, forwardedAttrs } = useRootAttrs()
 // listener is relayed to the field by hand; and only when the consumer wrote one.
 const iconStartClick = iconStartListener((event) => emit('click:icon-start', event))
 
-const m = useMessages()
+const m = useMessages({ common: commonMessages, fileInput: fileInputMessages })
 const locale = useLocale()
 
 // A VInputGroup joins several controls into one object, so the shape of this field is the

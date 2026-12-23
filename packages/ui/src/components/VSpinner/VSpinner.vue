@@ -6,6 +6,7 @@
  */
 import { computed } from 'vue'
 
+import { common as commonMessages } from '../../i18n/en/common'
 import { useMessages } from '../../i18n/state'
 import { px } from '../../utils/css'
 
@@ -28,7 +29,7 @@ const props = withDefaults(defineProps<SpinnerProps>(), {
   label: undefined,
 })
 
-const m = useMessages()
+const m = useMessages({ common: commonMessages })
 const resolvedLabel = computed(() => props.label ?? m.value.common.loading)
 </script>
 

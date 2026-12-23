@@ -21,6 +21,7 @@ import { useAriaLabel } from '../../composables/useAriaLabel'
 import { useLiveAnnouncer } from '../../composables/useLiveAnnouncer'
 import { useRootAttrs } from '../../composables/useRootAttrs'
 import { useTypeahead } from '../../composables/useTypeahead'
+import { treeView as treeViewMessages } from '../../i18n/en/treeView'
 import { useMessages } from '../../i18n/state'
 import { isRtl } from '../../utils/direction'
 import { normalizeText } from '../../utils/text'
@@ -142,7 +143,7 @@ defineSlots<{
 }>()
 
 const { rootClass, rootStyle, forwardedAttrs } = useRootAttrs()
-const m = useMessages()
+const m = useMessages({ treeView: treeViewMessages })
 const ariaLabel = useAriaLabel(() => props.label ?? m.value.treeView.label)
 const { polite: announcement, announce } = useLiveAnnouncer()
 

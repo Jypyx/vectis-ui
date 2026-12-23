@@ -12,6 +12,7 @@ import { useTimer } from '../../composables/useTimer'
 import { useAriaLabel } from '../../composables/useAriaLabel'
 import { useLiveAnnouncer } from '../../composables/useLiveAnnouncer'
 import { topModal } from '../../composables/openModals'
+import { snackbar as snackbarMessages } from '../../i18n/en/snackbar'
 import { useMessages } from '../../i18n/state'
 import VButton from '../VButton/VButton.vue'
 import VIcon from '../VIcon/VIcon.vue'
@@ -49,7 +50,7 @@ const props = withDefaults(defineProps<SnackbarProps>(), {
 
 defineOptions({ inheritAttrs: false })
 
-const m = useMessages()
+const m = useMessages({ snackbar: snackbarMessages })
 const ariaLabel = useAriaLabel(() => props.label ?? m.value.snackbar.label)
 
 const placement = computed(() => current.value?.placement ?? props.placement)

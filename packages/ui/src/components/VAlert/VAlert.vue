@@ -16,6 +16,7 @@ import { info as infoIcon } from '../VIcon/icons/info'
 import { warning as warningIcon } from '../VIcon/icons/warning'
 import type { IconSource } from '../VIcon/types'
 import VIconButton from '../VIconButton/VIconButton.vue'
+import { common as commonMessages } from '../../i18n/en/common'
 import { useMessages } from '../../i18n/state'
 
 /** How the alert is painted: a tinted surface, or the page surface inside a tinted border. */
@@ -82,7 +83,7 @@ defineSlots<{
   actions?(): unknown
 }>()
 
-const m = useMessages()
+const m = useMessages({ common: commonMessages })
 const resolvedCloseLabel = computed(() => props.closeLabel ?? m.value.common.close)
 
 const DEFAULT_ICONS: Record<AlertTone, IconSource> = {
