@@ -157,6 +157,13 @@ describe('VDrawer', () => {
     ).toBeTruthy()
   })
 
+  it('no header is rendered when nothing would fill it', async () => {
+    const { drawer } = await openHarness({ hideClose: true })
+    expect(drawer.querySelector('.v-drawer-header')).toBeNull()
+    const titled = await openHarness({ hideClose: true, title: 'Filters' })
+    expect(titled.drawer.querySelector('.v-drawer-header')).not.toBeNull()
+  })
+
   it('the footer is only rendered when the #footer slot is supplied', async () => {
     expect((await openHarness()).drawer.querySelector('.v-drawer-footer')).toBeNull()
     const withFooter = await openHarness({}, '<template #footer><button>OK</button></template>')

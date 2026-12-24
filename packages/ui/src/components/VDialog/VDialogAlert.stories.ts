@@ -44,6 +44,7 @@ const meta = {
     title: { control: 'text' },
     subtitle: { control: 'text' },
     width: { control: 'text' },
+    dividers: { control: 'inline-radio', options: ['auto', 'always', 'none'] },
   },
   render: (args) => ({
     components: { VDialogAlert, VButton, VTypography },

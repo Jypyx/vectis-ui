@@ -42,7 +42,7 @@ export default {
   cssVars: [
     { name: '--vectis-control-size-overlay-padding-inline', value: 'var(--vectis-space-6)' },
     { name: '--vectis-control-size-overlay-padding-bar', value: 'var(--vectis-space-4)' },
-    { name: '--vectis-control-size-overlay-padding-body', value: 'var(--vectis-space-6)' },
+    { name: '--vectis-control-size-overlay-padding-body', value: 'var(--vectis-space-4)' },
     { name: '--vectis-control-size-drawer-sm', value: '20rem' },
     { name: '--vectis-control-size-drawer-md', value: '25rem' },
     { name: '--vectis-control-size-drawer-lg', value: '35rem' },

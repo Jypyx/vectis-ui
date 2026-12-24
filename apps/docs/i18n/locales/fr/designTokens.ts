@@ -146,9 +146,13 @@ const descriptions: Record<DescribedToken, string> = {
   '--vectis-control-size-overlay-padding-inline':
     "L'espace de chaque côté de l'en-tête, du corps et du pied de VDialog et VDrawer (24px)",
   '--vectis-control-size-overlay-padding-bar':
-    "L'espace au-dessus et au-dessous du contenu de l'en-tête et du pied de VDrawer, et de VDialog avec `scrollable` (16px)",
+    "L'espace au-dessus et au-dessous du contenu de l'en-tête et du pied de VDialog et VDrawer (16px)",
   '--vectis-control-size-overlay-padding-body':
-    "L'espace au-dessus et au-dessous du contenu du corps de VDrawer, et de VDialog avec `scrollable` (24px)",
+    "L'espace au-dessus et au-dessous du contenu du corps de VDialog et VDrawer (16px)",
+  '--vectis-control-size-overlay-padding-compact':
+    "L'espace en haut et en bas d'un VDialog sans séparateurs, et entre son corps et son pied (24px)",
+  '--vectis-control-size-overlay-padding-compact-body':
+    "L'espace entre l'en-tête et le corps d'un VDialog sans séparateurs (16px)",
   '--vectis-control-size-command-palette-width':
     "La largeur par défaut de VCommandPalette (640px), en l'absence de `width`",
   '--vectis-control-size-command-palette-list-max-block':

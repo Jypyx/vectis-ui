@@ -52,6 +52,11 @@ describe('VDialogAlert', () => {
     ).toBe('320px')
   })
 
+  it('draws no dividers unless asked to', async () => {
+    expect((await openHarness()).dialog.dataset.dividers).toBe('none')
+    expect((await openHarness({ dividers: 'auto' })).dialog.dataset.dividers).toBe('auto')
+  })
+
   it('relays the #header-actions slot', async () => {
     const { container } = await openHarness(
       { title: 'Delete?' },

@@ -8,6 +8,8 @@ import DialogCustomHeader from '~/examples/dialog/CustomHeader.vue'
 import dialogCustomHeaderSource from '~/examples/dialog/CustomHeader.vue?raw'
 import DialogDismissal from '~/examples/dialog/Dismissal.vue'
 import dialogDismissalSource from '~/examples/dialog/Dismissal.vue?raw'
+import DialogDividers from '~/examples/dialog/Dividers.vue'
+import dialogDividersSource from '~/examples/dialog/Dividers.vue?raw'
 import DialogHeaderActions from '~/examples/dialog/HeaderActions.vue'
 import dialogHeaderActionsSource from '~/examples/dialog/HeaderActions.vue?raw'
 import DialogLongContent from '~/examples/dialog/LongContent.vue'
@@ -42,6 +44,12 @@ useDocsHead('dialog')
   <DocsProse keypath="dialog.examples.longContent.text" />
   <DocsExample :source="dialogLongContentSource">
     <DialogLongContent />
+  </DocsExample>
+
+  <h3 id="dividers">{{ t('dialog.examples.dividers.title') }}</h3>
+  <DocsProse keypath="dialog.examples.dividers.text" />
+  <DocsExample :source="dialogDividersSource">
+    <DialogDividers />
   </DocsExample>
 
   <h3 id="custom-header">{{ t('dialog.examples.customHeader.title') }}</h3>

@@ -9,12 +9,16 @@ import { close as closeIcon } from '../VIcon/icons/close'
 import VIconButton from '../VIconButton/VIconButton.vue'
 import VTypography from '../VTypography/VTypography.vue'
 import { useModalDialog } from '../../composables/useModalDialog'
+import { useScrollDividers } from '../../composables/useScrollDividers'
 import { common as commonMessages } from '../../i18n/en/common'
 import { useMessages } from '../../i18n/state'
 import { cssSize } from '../../utils/css'
 
 /** How assistive technology announces the dialog. */
 export type DialogRole = 'dialog' | 'alertdialog'
+
+/** When the lines between the body and the header and footer show. */
+export type DialogDividers = 'auto' | 'always' | 'none'
 
 interface DialogProps {
   /**
@@ -51,10 +55,11 @@ interface DialogProps {
   /** What the close cross does, in words. It falls back to the design system dictionary. */
   closeLabel?: string
   /**
-   * Marks out the area that scrolls: a border above and below the body, with more room
-   * inside it and less in the header and the footer. The body scrolls either way.
+   * The lines under the header and above the footer. `auto` draws each one only while content
+   * is hidden past it. `none` draws neither and brings the three parts closer together, for a
+   * short message.
    */
-  scrollable?: boolean
+  dividers?: DialogDividers
 }
 
 const props = withDefaults(defineProps<DialogProps>(), {
@@ -66,7 +71,7 @@ const props = withDefaults(defineProps<DialogProps>(), {
   persistentBackdrop: false,
   persistentEscape: false,
   closeLabel: undefined,
-  scrollable: false,
+  dividers: 'none',
 })
 
 const m = useMessages({ common: commonMessages })
@@ -117,6 +122,9 @@ const {
   persistentEscape: () => props.persistentEscape,
 })
 
+const { scrollEl, startSentinelEl, endSentinelEl, overflowTop, overflowBottom, scrollTabindex } =
+  useScrollDividers()
+
 const triggerProps = computed<DialogTriggerProps>(() => ({
   onClick: show,
   'aria-haspopup': 'dialog',
@@ -150,13 +158,18 @@ defineExpose({
     class="v-dialog"
     :style="{ '--dialog-width': cssSize(width) }"
     :role="role === 'alertdialog' ? 'alertdialog' : undefined"
-    :data-scrollable="scrollable || undefined"
+    :data-dividers="dividers"
+    :data-overflow-top="overflowTop || undefined"
+    :data-overflow-bottom="overflowBottom || undefined"
     @close="onClose"
     @cancel="onCancel"
     @pointerdown="onPointerdown"
     @click="onBackdropClick"
   >
-    <header class="v-dialog-header">
+    <header
+      v-if="title || subtitle || !hideClose || $slots.header || $slots['header-actions']"
+      class="v-dialog-header"
+    >
       <slot name="header">
         <div class="v-dialog-titles">
           <VTypography
@@ -194,8 +207,16 @@ defineExpose({
         </VIconButton>
       </div>
     </header>
-    <div class="v-dialog-body">
-      <slot />
+    <!--
+      The sentinels stay outside the body's padding: inside it, a line would only show once the
+      padding had scrolled away.
+    -->
+    <div ref="scrollEl" class="v-dialog-scroll" :tabindex="scrollTabindex">
+      <span ref="startSentinelEl" class="v-dialog-sentinel" aria-hidden="true" />
+      <div class="v-dialog-body">
+        <slot />
+      </div>
+      <span ref="endSentinelEl" class="v-dialog-sentinel" aria-hidden="true" />
     </div>
     <footer v-if="$slots.footer" class="v-dialog-footer">
       <slot name="footer" />
@@ -213,9 +234,14 @@ defineExpose({
      * dialog's inline width and open 800px wide itself, with no error anywhere.
      */
     --dialog-width: var(--vectis-control-size-dialog-width);
+    --dialog-padding-inline: var(--vectis-control-size-overlay-padding-inline);
     inline-size: var(--dialog-width);
     max-inline-size: calc(100dvi - 2 * var(--vectis-space-4));
-    max-block-size: calc(100dvb - 2 * var(--vectis-space-4));
+    /* A centred dialog clears a notch or a home indicator by keeping as far from both edges. */
+    max-block-size: calc(
+      100dvb - 2 *
+        max(var(--vectis-space-4), env(safe-area-inset-top, 0px), env(safe-area-inset-bottom, 0px))
+    );
     /*
      * Restore the modal's automatic margins in the component layer because the reset removes
      * native dialog centring.
@@ -251,14 +277,21 @@ defineExpose({
     outline: none;
   }
 
+  /* Only coloured in by the rules below, so that a line showing never moves the layout. */
+  .v-dialog-header,
+  .v-dialog-footer {
+    border: 0 solid transparent;
+    transition: border-color var(--vectis-duration-fast) var(--vectis-ease-default);
+  }
+
   .v-dialog-header {
     flex: none;
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
     gap: var(--vectis-space-4);
-    padding: var(--vectis-space-6) var(--vectis-control-size-overlay-padding-inline)
-      var(--vectis-space-3);
+    padding: var(--vectis-control-size-overlay-padding-bar) var(--dialog-padding-inline);
+    border-block-end-width: 1px;
   }
 
   .v-dialog-titles {
@@ -281,11 +314,10 @@ defineExpose({
     margin-inline-end: calc(-1 * var(--vectis-space-2));
   }
 
-  .v-dialog-body {
+  .v-dialog-scroll {
     /*
-     * Short content is stretched to fill the space, so the footer stays at the bottom of the
-     * dialog. The zero minimum is load-bearing: without it a flex item refuses to shrink below
-     * its content, and nothing would ever scroll.
+     * The zero minimum is load-bearing: without it a flex item refuses to shrink below its
+     * content, and nothing would ever scroll.
      */
     flex: 1 1 auto;
     min-block-size: 0;
@@ -293,8 +325,33 @@ defineExpose({
     /* A wheel reaching the end of the content stops there rather than scrolling the page
        behind the modal. */
     overscroll-behavior: contain;
-    padding: var(--vectis-space-1) var(--vectis-control-size-overlay-padding-inline)
-      var(--vectis-space-3);
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Drawn inside: the dialog clips what leaves its edges. */
+  .v-dialog-scroll:focus-visible {
+    outline: var(--vectis-focus-ring-width) solid var(--vectis-focus-ring-color);
+    outline-offset: calc(-1 * var(--vectis-focus-ring-width));
+  }
+
+  /* Negative margins make the sentinels occupy no space at all. */
+  .v-dialog-sentinel {
+    flex: none;
+    block-size: 1px;
+  }
+
+  .v-dialog-sentinel:first-child {
+    margin-block-end: -1px;
+  }
+
+  .v-dialog-sentinel:last-child {
+    margin-block-start: -1px;
+  }
+
+  .v-dialog-body {
+    flex: 1 0 auto;
+    padding: var(--vectis-control-size-overlay-padding-body) var(--dialog-padding-inline);
     font-size: var(--vectis-text-body-md-size);
     line-height: var(--vectis-text-body-md-leading);
   }
@@ -306,28 +363,53 @@ defineExpose({
     justify-content: flex-end;
     flex-wrap: wrap;
     gap: var(--vectis-space-3);
-    padding: var(--vectis-space-3) var(--vectis-control-size-overlay-padding-inline)
-      var(--vectis-space-6);
+    padding: var(--vectis-control-size-overlay-padding-bar) var(--dialog-padding-inline);
+    border-block-start-width: 1px;
   }
 
-  .v-dialog[data-scrollable] :is(.v-dialog-header, .v-dialog-footer) {
-    padding-block: var(--vectis-control-size-overlay-padding-bar);
-  }
-
-  .v-dialog[data-scrollable] .v-dialog-body {
-    padding-block: var(--vectis-control-size-overlay-padding-body);
-    border-block: 1px solid var(--vectis-color-border);
+  /* Child selectors: a dialog opened from inside another is its DOM descendant. */
+  .v-dialog[data-dividers='always'] > :is(.v-dialog-header, .v-dialog-footer),
+  .v-dialog[data-dividers='auto'][data-overflow-top] > .v-dialog-header,
+  .v-dialog[data-dividers='auto'][data-overflow-bottom] > .v-dialog-footer {
+    border-color: var(--vectis-color-border);
   }
 
   /*
-   * Without a footer, the gap closing the dialog is a margin outside the scrolling area: as
-   * padding, it would scroll away and let the text run into the bottom edge. A bottom border
-   * there would only double the dialog's rounded edge.
+   * Without lines the parts sit closer. The body keeps 4px of each gap: it clips what overflows
+   * it, and would otherwise cut the focus ring of a control at either end.
    */
-  .v-dialog:not(:has(> .v-dialog-footer)) .v-dialog-body {
-    margin-block-end: var(--vectis-space-6);
-    padding-block-end: 0;
-    border-block-end: none;
+  .v-dialog[data-dividers='none'] > .v-dialog-header {
+    padding-block: var(--vectis-control-size-overlay-padding-compact)
+      calc(var(--vectis-control-size-overlay-padding-compact-body) - var(--vectis-space-1));
+    border-width: 0;
+  }
+
+  .v-dialog[data-dividers='none'] > .v-dialog-scroll > .v-dialog-body {
+    padding-block: var(--vectis-space-1);
+  }
+
+  .v-dialog[data-dividers='none'] > .v-dialog-footer {
+    padding-block: calc(var(--vectis-control-size-overlay-padding-compact) - var(--vectis-space-1))
+      var(--vectis-control-size-overlay-padding-compact);
+    border-width: 0;
+  }
+
+  .v-dialog[data-dividers='none']:not(:has(> .v-dialog-header))
+    > .v-dialog-scroll
+    > .v-dialog-body {
+    padding-block-start: var(--vectis-control-size-overlay-padding-compact);
+  }
+
+  .v-dialog[data-dividers='none']:not(:has(> .v-dialog-footer))
+    > .v-dialog-scroll
+    > .v-dialog-body {
+    padding-block-end: var(--vectis-control-size-overlay-padding-compact);
+  }
+
+  @media (width < 40rem) {
+    .v-dialog {
+      --dialog-padding-inline: var(--vectis-space-4);
+    }
   }
 
   /*
@@ -362,7 +444,9 @@ defineExpose({
 
   @media (prefers-reduced-motion: reduce) {
     .v-dialog,
-    .v-dialog::backdrop {
+    .v-dialog::backdrop,
+    .v-dialog-header,
+    .v-dialog-footer {
       transition: none;
     }
   }

@@ -5,7 +5,7 @@
  * useModalDialog. It stays rendered through its exit, so it slides out as it slid in.
  */
 
-import { computed, ref, useId, watch } from 'vue'
+import { computed, useId } from 'vue'
 
 import type { DialogTriggerProps } from '../VDialog/VDialog.vue'
 import VIcon from '../VIcon/VIcon.vue'
@@ -13,6 +13,7 @@ import { close as closeIcon } from '../VIcon/icons/close'
 import VIconButton from '../VIconButton/VIconButton.vue'
 import VTypography from '../VTypography/VTypography.vue'
 import { useModalDialog } from '../../composables/useModalDialog'
+import { useScrollDividers } from '../../composables/useScrollDividers'
 import { common as commonMessages } from '../../i18n/en/common'
 import { useMessages } from '../../i18n/state'
 import { cssSize } from '../../utils/css'
@@ -123,40 +124,8 @@ const {
   exitTransition: true,
 })
 
-const scrollEl = ref<HTMLElement | null>(null)
-const startSentinelEl = ref<HTMLElement | null>(null)
-const endSentinelEl = ref<HTMLElement | null>(null)
-/** Whether content is hidden above, or below, what the body shows. */
-const overflowTop = ref(false)
-const overflowBottom = ref(false)
-
-/*
- * Observed rather than asked in CSS: scroll-state queries are missing from Safari and Firefox.
- * The observer also reports the content or the drawer changing size, which a scroll event misses.
- */
-watch(
-  [scrollEl, startSentinelEl, endSentinelEl],
-  ([root, start, end], _previous, onCleanup) => {
-    overflowTop.value = false
-    overflowBottom.value = false
-    // @fallback
-    // The observer does not exist in the unit-test environment.
-    if (!root || !start || !end || typeof IntersectionObserver === 'undefined') return
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.target === start) overflowTop.value = !entry.isIntersecting
-          else overflowBottom.value = !entry.isIntersecting
-        }
-      },
-      { root },
-    )
-    observer.observe(start)
-    observer.observe(end)
-    onCleanup(() => observer.disconnect())
-  },
-  { flush: 'post' },
-)
+const { scrollEl, startSentinelEl, endSentinelEl, overflowTop, overflowBottom, scrollTabindex } =
+  useScrollDividers()
 
 const triggerProps = computed<DialogTriggerProps>(() => ({
   onClick: show,
@@ -202,7 +171,10 @@ defineExpose({
     @pointerdown="onPointerdown"
     @click="onBackdropClick"
   >
-    <header class="v-drawer-header">
+    <header
+      v-if="title || subtitle || !hideClose || $slots.header || $slots['header-actions']"
+      class="v-drawer-header"
+    >
       <slot name="header">
         <div class="v-drawer-titles">
           <VTypography
@@ -244,7 +216,7 @@ defineExpose({
       The sentinels stay outside the body's padding: inside it, a line would only show once the
       padding had scrolled away.
     -->
-    <div ref="scrollEl" class="v-drawer-scroll">
+    <div ref="scrollEl" class="v-drawer-scroll" :tabindex="scrollTabindex">
       <span ref="startSentinelEl" class="v-drawer-sentinel" aria-hidden="true" />
       <div class="v-drawer-body">
         <slot />
@@ -417,6 +389,12 @@ defineExpose({
     flex-direction: column;
   }
 
+  /* Drawn inside: the drawer clips what leaves its edges. */
+  .v-drawer-scroll:focus-visible {
+    outline: var(--vectis-focus-ring-width) solid var(--vectis-focus-ring-color);
+    outline-offset: calc(-1 * var(--vectis-focus-ring-width));
+  }
+
   /* Negative margins make the sentinels occupy no space at all. */
   .v-drawer-sentinel {
     flex: none;
@@ -479,6 +457,12 @@ defineExpose({
     padding: var(--vectis-control-size-overlay-padding-body) var(--drawer-padding-inline);
     font-size: var(--vectis-text-body-md-size);
     line-height: var(--vectis-text-body-md-leading);
+  }
+
+  .v-drawer:not(:has(> .v-drawer-header)) > .v-drawer-scroll > .v-drawer-body {
+    padding-block-start: calc(
+      var(--vectis-control-size-overlay-padding-body) + var(--drawer-safe-top)
+    );
   }
 
   .v-drawer:not(:has(> .v-drawer-footer)) > .v-drawer-scroll > .v-drawer-body {

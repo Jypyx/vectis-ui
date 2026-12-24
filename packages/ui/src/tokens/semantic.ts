@@ -370,11 +370,19 @@ export const semantic = {
     ),
     'size-overlay-padding-bar': dimension(
       '{space.4}',
-      'The space above and below the content of the header and footer of VDrawer, and of VDialog when `scrollable` (16px)',
+      'The space above and below the content of the header and footer of VDialog and VDrawer (16px)',
     ),
     'size-overlay-padding-body': dimension(
+      '{space.4}',
+      'The space above and below the content of the body of VDialog and VDrawer (16px)',
+    ),
+    'size-overlay-padding-compact': dimension(
       '{space.6}',
-      'The space above and below the content of the body of VDrawer, and of VDialog when `scrollable` (24px)',
+      'The space above and below a VDialog without dividers, and between its body and its footer (24px)',
+    ),
+    'size-overlay-padding-compact-body': dimension(
+      '{space.4}',
+      'The space between the header and the body of a VDialog without dividers (16px)',
     ),
     'size-command-palette-width': dimension(
       '40rem',

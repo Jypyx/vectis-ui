@@ -43,8 +43,9 @@ not also be the one you cannot close from code.
 
 The **header** holds a title and a subtitle — entirely replaceable through the `#header` slot. On
 the right, the close cross (removed by `hideClose`); just to its left, the `#header-actions` slot takes
-free controls (download, full screen…). The **content** (the default slot) is scrollable. The
-**footer** (the `#footer` slot) carries the actions.
+free controls (download, full screen…). With none of these, no header is rendered. The **content**
+(the default slot) scrolls when it overflows. The **footer** (the `#footer` slot) carries the
+actions.
 
 <Canvas of={VDialogStories.CustomHeader} />
 
@@ -55,18 +56,44 @@ free controls (download, full screen…). The **content** (the default slot) is 
 `width` accepts any CSS unit and drives the modal's width; left out, the modal takes the
 `--vectis-control-size-dialog-width` token (400px). The modal never
 exceeds `100% − margins`, in width as well as in height (`max-inline-size`/`max-block-size` on
-`100dvi`/`100dvb`): on a small screen it retracts to the viewport.
+`100dvi`/`100dvb`): on a small screen it retracts to the viewport. On a page that extends under a
+notch or a home indicator (`viewport-fit=cover`), its height also clears the safe areas.
 
 <Canvas of={VDialogStories.Width} />
 
 ## Overflowing content
 
 When the content exceeds the maximum height, **only the body scrolls**: the header and the footer
-stay visible. `scrollable` marks out the scrolling area with a border above and below the body,
-tightens the header and footer paddings and widens the body's. Without a footer, the bottom border
-is left out.
+stay visible, whatever the value of `dividers`.
 
 <Canvas of={VDialogStories.LongContent} />
+
+## Dividers
+
+`dividers` sets the lines between the body and the two bars, as on VDrawer, which defaults to
+`auto`:
+
+- `none`, the default, draws neither and brings the three parts closer together.
+- `auto` draws the line under the header once the body has scrolled, and the one above the footer
+  while content remains below. Content that fits shows neither. It suits a body that may scroll.
+- `always` keeps both.
+
+A line showing never moves the layout. The `<dialog>` carries `data-overflow-top` and
+`data-overflow-bottom` in the three modes, for styles of your own.
+
+The spacing depends on the value of the prop alone, never on the scroll:
+
+| Token                                                | `auto`, `always`             | `none`                                               |
+| ---------------------------------------------------- | ---------------------------- | ---------------------------------------------------- |
+| `--vectis-control-size-overlay-padding-inline`       | The sides                    | The sides                                            |
+| `--vectis-control-size-overlay-padding-bar`          | The header and footer blocks |                                                      |
+| `--vectis-control-size-overlay-padding-body`         | The body block               |                                                      |
+| `--vectis-control-size-overlay-padding-compact`      |                              | The top, the bottom, and from the body to the footer |
+| `--vectis-control-size-overlay-padding-compact-body` |                              | From the header to the body                          |
+
+In a viewport narrower than 640px, the sides fall back to `--vectis-space-4`.
+
+<Canvas of={VDialogStories.Dividers} />
 
 ## Without a cross
 
@@ -79,6 +106,8 @@ is left out.
   `#header` slot), supply an `aria-label` (or `aria-labelledby`) on the modal yourself.
 - `showModal()` provides the **focus trap**, the **inert background** and the **focus return** to
   the trigger for free — nothing to rewire.
+- A body that scrolls is reached by the keyboard through the focusable content it holds, or takes
+  `tabindex="0"` itself when it holds none.
 - The cross exposes an accessible name (`closeLabel`, "Close" by default).
 - Every animation goes through `@media (prefers-reduced-motion: reduce)`.
 

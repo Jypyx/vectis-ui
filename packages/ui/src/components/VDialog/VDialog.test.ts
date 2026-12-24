@@ -1,5 +1,5 @@
 import { render } from '@testing-library/vue'
-import { describe, expect, it } from 'vite-plus/test'
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 import { defineComponent, h, nextTick, ref } from 'vue'
 
 import VDialog from './VDialog.vue'
@@ -41,6 +41,8 @@ async function openHarness(props: Record<string, unknown> = {}, slots = '') {
   return { ...h, dialog: h.getDialog() as HTMLDialogElement }
 }
 
+afterEach(() => vi.unstubAllGlobals())
+
 describe('VDialog', () => {
   it('sets aria-labelledby/aria-describedby from title/subtitle', async () => {
     const { dialog } = await openHarness({ title: 'Confirm', subtitle: 'An irreversible action' })
@@ -52,11 +54,55 @@ describe('VDialog', () => {
     expect(dialog.querySelector(`#${descId}`)?.textContent).toBe('An irreversible action')
   })
 
-  it('marks the dialog with data-scrollable only when scrollable is set', async () => {
-    expect((await openHarness()).dialog.hasAttribute('data-scrollable')).toBe(false)
-    expect((await openHarness({ scrollable: true })).dialog.hasAttribute('data-scrollable')).toBe(
-      true,
+  it('dividers defaults to none and is exposed as a data attribute', async () => {
+    expect((await openHarness()).dialog.dataset.dividers).toBe('none')
+    for (const dividers of ['auto', 'always', 'none']) {
+      expect((await openHarness({ dividers })).dialog.dataset.dividers).toBe(dividers)
+    }
+  })
+
+  it('the overflow attributes follow the content, and the observer goes with the dialog', async () => {
+    let notify: (entries: Partial<IntersectionObserverEntry>[]) => void = () => {}
+    const disconnect = vi.fn()
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        constructor(callback: typeof notify) {
+          notify = callback
+        }
+        observe() {}
+        disconnect = disconnect
+      },
     )
+    const { open, dialog } = await openHarness()
+    const [start, end] = dialog.querySelectorAll('.v-dialog-sentinel')
+    const report = async (startShown: boolean, endShown: boolean) => {
+      notify([
+        { target: start, isIntersecting: startShown },
+        { target: end, isIntersecting: endShown },
+      ])
+      await nextTick()
+      return [dialog.hasAttribute('data-overflow-top'), dialog.hasAttribute('data-overflow-bottom')]
+    }
+    expect(await report(true, false)).toEqual([false, true])
+    expect(await report(false, true)).toEqual([true, false])
+    expect(await report(true, true)).toEqual([false, false])
+    open.value = false
+    await flush()
+    expect(disconnect).toHaveBeenCalledTimes(1)
+  })
+
+  it('no header is rendered when nothing would fill it', async () => {
+    const header = async (props: Record<string, unknown>, slots = '') =>
+      (await openHarness({ hideClose: true, ...props }, slots)).dialog.querySelector(
+        '.v-dialog-header',
+      )
+    expect(await header({})).toBeNull()
+    expect(await header({ title: 'Title' })).not.toBeNull()
+    expect(await header({ subtitle: 'Subtitle' })).not.toBeNull()
+    expect(await header({ hideClose: false })).not.toBeNull()
+    expect(await header({}, '<template #header>Mine</template>')).not.toBeNull()
+    expect(await header({}, '<template #header-actions>Pin</template>')).not.toBeNull()
   })
 
   it('without title/subtitle, no aria-labelledby/describedby', async () => {

@@ -6,6 +6,7 @@ import { storyText } from '../../stories/storyText'
 import VButton from '../VButton/VButton.vue'
 import VTypography from '../VTypography/VTypography.vue'
 import VDialog from './VDialog.vue'
+import type { DialogDividers } from './VDialog.vue'
 
 const t = storyText({
   en: {
@@ -38,6 +39,7 @@ const t = storyText({
     openWithoutCross: 'Open without a cross',
     noCrossBody: 'No cross: use the actions below.',
     confirm: 'Confirm',
+    toggleText: 'Toggle the text',
   },
   fr: {
     shareDocument: 'Partager le document',
@@ -69,8 +71,11 @@ const t = storyText({
     openWithoutCross: 'Ouvrir sans croix',
     noCrossBody: 'Pas de croix : utilisez les actions ci-dessous.',
     confirm: 'Valider',
+    toggleText: 'Afficher ou retirer le texte',
   },
 })
+
+const DIVIDERS: DialogDividers[] = ['auto', 'always', 'none']
 
 const meta = {
   title: 'Components/Dialog',
@@ -83,6 +88,7 @@ const meta = {
     persistentBackdrop: { control: 'boolean' },
     persistentEscape: { control: 'boolean' },
     closeLabel: { control: 'text' },
+    dividers: { control: 'inline-radio', options: DIVIDERS },
   },
   render: (args) => ({
     components: { VDialog, VButton, VTypography },
@@ -160,7 +166,7 @@ export const Width: Story = {
   }),
 }
 
-/** Overflowing content: the body scrolls while the header and the footer stay put; `scrollable` borders it. */
+/** Overflowing content: the body scrolls while the header and the footer stay put. */
 export const LongContent: Story = {
   render: (args) => ({
     components: { VDialog, VButton, VTypography },
@@ -170,7 +176,7 @@ export const LongContent: Story = {
       return { args, t, open, paragraphs }
     },
     template: `
-      <VDialog :title="t.terms" :subtitle="t.scrollToRead" scrollable v-model:open="open">
+      <VDialog :title="t.terms" :subtitle="t.scrollToRead" v-model:open="open">
         <template #trigger="{ triggerProps }">
           <VButton v-bind="triggerProps">{{ t.readTerms }}</VButton>
         </template>
@@ -186,6 +192,118 @@ export const LongContent: Story = {
       </VDialog>
     `,
   }),
+}
+
+/**
+ * `dividers` sets the lines between the body and the two bars. In `auto`, each one shows only
+ * while content is hidden past it, and showing it moves nothing. `none` also brings the three
+ * parts closer together.
+ */
+export const Dividers: Story = {
+  render: () => ({
+    components: { VDialog, VButton, VTypography },
+    setup() {
+      const opened = ref<DialogDividers | null>(null)
+      const long = ref(true)
+      return { t, opened, long, modes: DIVIDERS }
+    },
+    template: `
+      <div style="display: flex; gap: 8px; flex-wrap: wrap">
+        <VButton v-for="mode in modes" :key="mode" variant="outline" tone="neutral" @click="opened = mode">
+          {{ mode }}
+        </VButton>
+      </div>
+      <VDialog
+        v-for="mode in modes"
+        :key="mode"
+        :dividers="mode"
+        :title="mode"
+        :open="opened === mode"
+        @update:open="(v) => { if (!v) opened = null }"
+      >
+        <VTypography v-for="n in long ? 30 : 1" :key="n">{{ t.shareBody }}</VTypography>
+        <template #footer>
+          <VButton @click="long = !long">{{ t.toggleText }}</VButton>
+        </template>
+      </VDialog>
+    `,
+  }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    const open = async (mode: DialogDividers) => {
+      await userEvent.click(canvas.getByRole('button', { name: mode }))
+      const dialog = await waitFor(() => {
+        const el = canvasElement.querySelector('.v-dialog') as HTMLDialogElement | null
+        expect(el?.open).toBe(true)
+        expect(el!.getAnimations()).toHaveLength(0)
+        return el!
+      })
+      const part = (name: string) => dialog.querySelector(`.v-dialog-${name}`) as HTMLElement
+      const [header, scroll, footer] = [part('header'), part('scroll'), part('footer')]
+      const painted = (width: string, color: string) =>
+        width !== '0px' && !/^(transparent|rgba\(0, 0, 0, 0\))$/.test(color)
+      const lines = () => {
+        const [top, bottom] = [getComputedStyle(header), getComputedStyle(footer)]
+        return [
+          painted(top.borderBottomWidth, top.borderBottomColor),
+          painted(bottom.borderTopWidth, bottom.borderTopColor),
+        ]
+      }
+      const block = [header, part('body'), footer].map((el) => {
+        const { paddingTop, paddingBottom } = getComputedStyle(el)
+        return [paddingTop, paddingBottom]
+      })
+      return { dialog, header, scroll, footer, lines, block }
+    }
+    const close = async (dialog: HTMLDialogElement) => {
+      dialog.close()
+      await waitFor(() => expect(canvasElement.querySelector('.v-dialog')).toBeNull())
+    }
+    const bars = [
+      ['16px', '16px'],
+      ['16px', '16px'],
+      ['16px', '16px'],
+    ]
+    const compact = [
+      ['24px', '12px'],
+      ['4px', '4px'],
+      ['20px', '24px'],
+    ]
+
+    for (const [mode, expected, padding] of [
+      ['always', [true, true], bars],
+      ['none', [false, false], compact],
+    ] as const) {
+      const { dialog, scroll, lines, block } = await open(mode)
+      expect(block).toEqual(padding)
+      // The body scrolls in every mode, and nothing in it takes the focus: it does itself.
+      expect(scroll.scrollHeight).toBeGreaterThan(scroll.clientHeight)
+      await waitFor(() => expect(scroll.tabIndex).toBe(0))
+      expect(lines()).toEqual(expected)
+      scroll.scrollTop = 100
+      await waitFor(() => expect(dialog.hasAttribute('data-overflow-top')).toBe(true))
+      expect(lines()).toEqual(expected)
+      await close(dialog)
+    }
+
+    const { dialog, header, scroll, footer, lines, block } = await open('auto')
+    expect(block).toEqual(bars)
+    const heights = () => [header.offsetHeight, scroll.offsetHeight, footer.offsetHeight]
+    const before = heights()
+    await waitFor(() => expect(lines()).toEqual([false, true]))
+    scroll.scrollTop = 100
+    await waitFor(() => expect(lines()).toEqual([true, true]))
+    scroll.scrollTop = scroll.scrollHeight
+    await waitFor(() => expect(lines()).toEqual([true, false]))
+    expect(heights()).toEqual(before)
+    // Content that comes to fit shows neither line, and needs no tab stop.
+    const toggle = within(dialog).getByRole('button', { name: 'Toggle the text' })
+    await userEvent.click(toggle)
+    await waitFor(() => expect(lines()).toEqual([false, false]))
+    await waitFor(() => expect(scroll.hasAttribute('tabindex')).toBe(false))
+    await userEvent.click(toggle)
+    await waitFor(() => expect(lines()).toEqual([false, true]))
+  },
 }
 
 /** The `#header` slot entirely replaces the title/subtitle block. */

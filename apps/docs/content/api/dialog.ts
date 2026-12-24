@@ -17,7 +17,7 @@ export default {
         { name: 'persistentBackdrop', type: 'boolean', default: 'false' },
         { name: 'persistentEscape', type: 'boolean', default: 'false' },
         { name: 'closeLabel', type: 'string' },
-        { name: 'scrollable', type: 'boolean', default: 'false' },
+        { name: 'dividers', type: 'DialogDividers', values: "'auto' | 'always' | 'none'", default: "'none'" },
         { name: 'v-model:open', key: 'vModelOpen', type: 'boolean', default: 'false' },
       ],
       slots: [
@@ -34,6 +34,7 @@ export default {
         { name: 'title', type: 'string' },
         { name: 'subtitle', type: 'string' },
         { name: 'width', type: 'number | string' },
+        { name: 'dividers', type: 'DialogDividers', values: "'auto' | 'always' | 'none'", default: "'none'" },
         { name: 'v-model:open', key: 'vModelOpen', type: 'boolean', default: 'false' },
       ],
       slots: [
@@ -58,6 +59,8 @@ export default {
     { name: '--vectis-control-size-dialog-width', value: '25rem' },
     { name: '--vectis-control-size-overlay-padding-inline', value: 'var(--vectis-space-6)' },
     { name: '--vectis-control-size-overlay-padding-bar', value: 'var(--vectis-space-4)' },
-    { name: '--vectis-control-size-overlay-padding-body', value: 'var(--vectis-space-6)' },
+    { name: '--vectis-control-size-overlay-padding-body', value: 'var(--vectis-space-4)' },
+    { name: '--vectis-control-size-overlay-padding-compact', value: 'var(--vectis-space-6)' },
+    { name: '--vectis-control-size-overlay-padding-compact-body', value: 'var(--vectis-space-4)' },
   ],
 } satisfies PageApi

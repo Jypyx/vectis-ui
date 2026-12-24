@@ -8,7 +8,11 @@ export default {
     },
     longContent: {
       title: 'Long content',
-      text: 'The body scrolls while the header and footer stay visible. <code>scrollable</code> borders the scrolling area.',
+      text: 'The body scrolls while the header and footer stay visible, and with <code>dividers="auto"</code> a line shows where content is hidden.',
+    },
+    dividers: {
+      title: 'Dividers',
+      text: 'With <code>dividers="auto"</code>, a line appears under the header or above the footer only while content is hidden past it. <code>always</code> keeps both lines. <code>none</code>, the default, removes them and brings the three parts closer together, which suits a short message. The root carries <code>data-overflow-top</code> and <code>data-overflow-bottom</code> in all three modes, for styles of your own.',
     },
     customHeader: {
       title: 'Custom header',
@@ -40,7 +44,8 @@ export default {
         persistentEscape:
           'Prevents Escape dismissal only with <code>persistentBackdrop</code>. Otherwise both dismissal routes stay enabled.',
         closeLabel: 'Accessible close button name. Defaults to the dictionary.',
-        scrollable: 'Borders the body above and below to mark the scrolling area.',
+        dividers:
+          'Lines under the header and above the footer. <code>auto</code> shows each one while content is hidden past it, <code>none</code> also tightens the spacing.',
         vModelOpen: 'Dialog open state. Native dismissal updates the model.',
       },
       slots: {
@@ -58,6 +63,8 @@ export default {
           'Dialog title and accessible name. Ignored when the <code>header</code> slot is provided.',
         subtitle: 'Supporting text explaining the response.',
         width: 'Width in pixels for numbers, otherwise a CSS length. Limited to the viewport.',
+        dividers:
+          'Lines under the header and above the footer, as on <code>VDialog</code>. Use <code>auto</code> for a message that may scroll.',
         vModelOpen: 'Dialog open state. Native dismissal updates the model.',
       },
       slots: {

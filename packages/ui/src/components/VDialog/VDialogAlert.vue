@@ -7,7 +7,7 @@
 import { computed, ref } from 'vue'
 
 import VDialog from './VDialog.vue'
-import type { DialogTriggerProps } from './VDialog.vue'
+import type { DialogDividers, DialogTriggerProps } from './VDialog.vue'
 
 interface DialogAlertProps {
   /**
@@ -22,12 +22,18 @@ interface DialogAlertProps {
    * takes the `--vectis-control-size-dialog-width` token, 400px by default.
    */
   width?: number | string
+  /**
+   * The lines under the header and above the footer, as on VDialog. An alert is short, so it
+   * draws none by default; `auto` suits one whose message may scroll.
+   */
+  dividers?: DialogDividers
 }
 
 withDefaults(defineProps<DialogAlertProps>(), {
   title: undefined,
   subtitle: undefined,
   width: undefined,
+  dividers: 'none',
 })
 
 /** Whether the alert is showing. It starts closed, and closing writes back to it. */
@@ -82,6 +88,7 @@ defineExpose({
     :title="title"
     :subtitle="subtitle"
     :width="width"
+    :dividers="dividers"
     hide-close
     persistent-backdrop
     persistent-escape

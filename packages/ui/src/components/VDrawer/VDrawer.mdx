@@ -82,8 +82,8 @@ take `--vectis-control-size-overlay-padding-bar` above and below, and the body
 than 640px, the sides of the drawer fall back to `--vectis-space-4`.
 
 On a page that extends under a notch or a home indicator (`viewport-fit=cover`), the header adds
-`env(safe-area-inset-top)` to its padding, and the footer, or the body without one,
-`env(safe-area-inset-bottom)`. A drawer at the top or bottom only adds the inset of its own edge.
+`env(safe-area-inset-top)` to its padding and the footer `env(safe-area-inset-bottom)`; the body
+takes over from a missing one. A drawer at the top or bottom only adds the inset of its own edge.
 
 ## Accessibility
 
@@ -93,6 +93,7 @@ On a page that extends under a notch or a home indicator (`viewport-fit=cover`),
   name the drawer yourself with `aria-label` or `aria-labelledby`.
 - `showModal()` provides the focus trap, the inert page and the focus return to the trigger.
 - The cross is named by `closeLabel`, "Close" by default, from the design system dictionary.
-- A body that scrolls is reached by the keyboard through the focusable content it holds.
+- A body that scrolls is reached by the keyboard through the focusable content it holds, or takes
+  `tabindex="0"` itself when it holds none.
 - Under `prefers-reduced-motion: reduce` the drawer, its backdrop and its dividers appear and
   disappear without any transition.
