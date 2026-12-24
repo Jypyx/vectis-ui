@@ -257,7 +257,8 @@ defineExpose({
     align-items: flex-start;
     justify-content: space-between;
     gap: var(--vectis-space-4);
-    padding: var(--vectis-space-6) var(--vectis-space-6) var(--vectis-space-3);
+    padding: var(--vectis-space-6) var(--vectis-control-size-overlay-padding-inline)
+      var(--vectis-space-3);
   }
 
   .v-dialog-titles {
@@ -292,7 +293,8 @@ defineExpose({
     /* A wheel reaching the end of the content stops there rather than scrolling the page
        behind the modal. */
     overscroll-behavior: contain;
-    padding: var(--vectis-space-1) var(--vectis-space-6) var(--vectis-space-3);
+    padding: var(--vectis-space-1) var(--vectis-control-size-overlay-padding-inline)
+      var(--vectis-space-3);
     font-size: var(--vectis-text-body-md-size);
     line-height: var(--vectis-text-body-md-leading);
   }
@@ -304,15 +306,16 @@ defineExpose({
     justify-content: flex-end;
     flex-wrap: wrap;
     gap: var(--vectis-space-3);
-    padding: var(--vectis-space-3) var(--vectis-space-6) var(--vectis-space-6);
+    padding: var(--vectis-space-3) var(--vectis-control-size-overlay-padding-inline)
+      var(--vectis-space-6);
   }
 
   .v-dialog[data-scrollable] :is(.v-dialog-header, .v-dialog-footer) {
-    padding-block: var(--vectis-space-4);
+    padding-block: var(--vectis-control-size-overlay-padding-bar);
   }
 
   .v-dialog[data-scrollable] .v-dialog-body {
-    padding-block: var(--vectis-space-6);
+    padding-block: var(--vectis-control-size-overlay-padding-body);
     border-block: 1px solid var(--vectis-color-border);
   }
 

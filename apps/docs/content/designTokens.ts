@@ -187,6 +187,7 @@ const COMPONENT_DIMENSIONS: { slugs: DocsSlug[]; prefixes: string[] }[] = [
   { slugs: ['data-table'], prefixes: ['size-table-'] },
   { slugs: ['date-picker'], prefixes: ['size-date-picker-'] },
   { slugs: ['dialog'], prefixes: ['size-dialog-'] },
+  { slugs: ['dialog', 'drawer'], prefixes: ['size-overlay-'] },
   { slugs: ['drawer'], prefixes: ['size-drawer-'] },
   { slugs: ['empty-state'], prefixes: ['size-empty-state-'] },
   { slugs: ['field'], prefixes: ['size-field-'] },

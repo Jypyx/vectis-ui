@@ -202,10 +202,8 @@ function onKeydown(event: KeyboardEvent) {
 }
 
 /*
- * CSS can ask the question; VDialog uses that query for its scroll shadows; and still cannot
- * answer this one, for two independent reasons. It is Chrome/Edge 133+, with neither Safari nor
- * Firefox shipping it, and where VDialog's hairlines merely stay invisible without it these
- * buttons are functional; an `@supports` guard would mean keeping everything below anyway.
+ * Observed rather than asked in CSS: scroll-state queries are missing from Safari and Firefox,
+ * and these buttons are functional.
  */
 const startSentinelEl = ref<HTMLElement | null>(null)
 const endSentinelEl = ref<HTMLElement | null>(null)

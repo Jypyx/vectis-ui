@@ -5,7 +5,7 @@
  * useModalDialog. It stays rendered through its exit, so it slides out as it slid in.
  */
 
-import { computed, useId } from 'vue'
+import { computed, ref, useId, watch } from 'vue'
 
 import type { DialogTriggerProps } from '../VDialog/VDialog.vue'
 import VIcon from '../VIcon/VIcon.vue'
@@ -22,6 +22,9 @@ export type DrawerSide = 'start' | 'end' | 'top' | 'bottom'
 
 /** The width of a drawer on a side, or the height of one at the top or bottom. */
 export type DrawerSize = 'sm' | 'md' | 'lg'
+
+/** When the lines between the body and the header and footer show. */
+export type DrawerDividers = 'auto' | 'always' | 'none'
 
 interface DrawerProps {
   /**
@@ -44,6 +47,11 @@ interface DrawerProps {
    */
   extent?: number | string
   /**
+   * The lines under the header and above the footer. `auto` draws each one only while content
+   * is hidden past it.
+   */
+  dividers?: DrawerDividers
+  /**
    * Takes the close cross out of the header, leaving the reader with Escape, the backdrop and
    * whatever the footer offers.
    */
@@ -65,6 +73,7 @@ const props = withDefaults(defineProps<DrawerProps>(), {
   side: 'end',
   size: 'md',
   extent: undefined,
+  dividers: 'auto',
   hideClose: false,
   persistentBackdrop: false,
   persistentEscape: false,
@@ -114,6 +123,41 @@ const {
   exitTransition: true,
 })
 
+const scrollEl = ref<HTMLElement | null>(null)
+const startSentinelEl = ref<HTMLElement | null>(null)
+const endSentinelEl = ref<HTMLElement | null>(null)
+/** Whether content is hidden above, or below, what the body shows. */
+const overflowTop = ref(false)
+const overflowBottom = ref(false)
+
+/*
+ * Observed rather than asked in CSS: scroll-state queries are missing from Safari and Firefox.
+ * The observer also reports the content or the drawer changing size, which a scroll event misses.
+ */
+watch(
+  [scrollEl, startSentinelEl, endSentinelEl],
+  ([root, start, end], _previous, onCleanup) => {
+    overflowTop.value = false
+    overflowBottom.value = false
+    // @fallback
+    // The observer does not exist in the unit-test environment.
+    if (!root || !start || !end || typeof IntersectionObserver === 'undefined') return
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.target === start) overflowTop.value = !entry.isIntersecting
+          else overflowBottom.value = !entry.isIntersecting
+        }
+      },
+      { root },
+    )
+    observer.observe(start)
+    observer.observe(end)
+    onCleanup(() => observer.disconnect())
+  },
+  { flush: 'post' },
+)
+
 const triggerProps = computed<DialogTriggerProps>(() => ({
   onClick: show,
   'aria-haspopup': 'dialog',
@@ -149,16 +193,15 @@ defineExpose({
     class="v-drawer"
     :data-side="side"
     :data-size="size"
+    :data-dividers="dividers"
+    :data-overflow-top="overflowTop || undefined"
+    :data-overflow-bottom="overflowBottom || undefined"
     :style="{ '--drawer-extent': cssSize(extent) }"
     @close="onClose"
     @cancel="onCancel"
     @pointerdown="onPointerdown"
     @click="onBackdropClick"
   >
-    <!--
-      As in VDialog, only the body scrolls, and the lines under the header and above the footer
-      are drawn by sentinels stuck inside the scrolling area, which a scroll-state query reaches.
-    -->
     <header class="v-drawer-header">
       <slot name="header">
         <div class="v-drawer-titles">
@@ -197,12 +240,16 @@ defineExpose({
         </VIconButton>
       </div>
     </header>
-    <div class="v-drawer-scroll">
-      <span class="v-drawer-edge" data-edge="top" aria-hidden="true" />
+    <!--
+      The sentinels stay outside the body's padding: inside it, a line would only show once the
+      padding had scrolled away.
+    -->
+    <div ref="scrollEl" class="v-drawer-scroll">
+      <span ref="startSentinelEl" class="v-drawer-sentinel" aria-hidden="true" />
       <div class="v-drawer-body">
         <slot />
       </div>
-      <span class="v-drawer-edge" data-edge="bottom" aria-hidden="true" />
+      <span ref="endSentinelEl" class="v-drawer-sentinel" aria-hidden="true" />
     </div>
     <footer v-if="$slots.footer" class="v-drawer-footer">
       <slot name="footer" />
@@ -218,6 +265,10 @@ defineExpose({
      * another is its DOM descendant, and would otherwise inherit that drawer's inline extent.
      */
     --drawer-extent: var(--vectis-control-size-drawer-md);
+    --drawer-padding-inline: var(--vectis-control-size-overlay-padding-inline);
+    /* What a notch or a home indicator covers of the drawer, where the page extends under them. */
+    --drawer-safe-top: env(safe-area-inset-top, 0px);
+    --drawer-safe-bottom: env(safe-area-inset-bottom, 0px);
     /* Where the drawer waits off screen, before it enters and after it leaves. */
     --drawer-offset: 100% 0;
     /*
@@ -296,6 +347,7 @@ defineExpose({
 
   .v-drawer[data-side='top'] {
     --drawer-offset: 0 -100%;
+    --drawer-safe-bottom: 0px;
     bottom: auto;
     border-bottom-left-radius: var(--vectis-radius-overlay);
     border-bottom-right-radius: var(--vectis-radius-overlay);
@@ -303,6 +355,7 @@ defineExpose({
 
   .v-drawer[data-side='bottom'] {
     --drawer-offset: 0 100%;
+    --drawer-safe-top: 0px;
     top: auto;
     border-top-left-radius: var(--vectis-radius-overlay);
     border-top-right-radius: var(--vectis-radius-overlay);
@@ -362,25 +415,34 @@ defineExpose({
     overscroll-behavior: contain;
     display: flex;
     flex-direction: column;
-    container-type: scroll-state;
   }
 
   /* Negative margins make the sentinels occupy no space at all. */
-  .v-drawer-edge {
+  .v-drawer-sentinel {
     flex: none;
     block-size: 1px;
-    position: sticky;
-    background: transparent;
   }
 
-  .v-drawer-edge[data-edge='top'] {
-    inset-block-start: 0;
+  .v-drawer-sentinel:first-child {
     margin-block-end: -1px;
   }
 
-  .v-drawer-edge[data-edge='bottom'] {
-    inset-block-end: 0;
+  .v-drawer-sentinel:last-child {
     margin-block-start: -1px;
+  }
+
+  /* Always there and only coloured in, so that a line showing never moves the layout. */
+  .v-drawer-header,
+  .v-drawer-footer {
+    border: 0 solid transparent;
+    transition: border-color var(--vectis-duration-fast) var(--vectis-ease-default);
+  }
+
+  /* Child selectors: a drawer opened from inside another is its DOM descendant. */
+  .v-drawer[data-dividers='always'] > :is(.v-drawer-header, .v-drawer-footer),
+  .v-drawer[data-dividers='auto'][data-overflow-top] > .v-drawer-header,
+  .v-drawer[data-dividers='auto'][data-overflow-bottom] > .v-drawer-footer {
+    border-color: var(--vectis-color-border);
   }
 
   .v-drawer-header {
@@ -389,7 +451,11 @@ defineExpose({
     align-items: flex-start;
     justify-content: space-between;
     gap: var(--vectis-space-4);
-    padding: var(--vectis-space-6) var(--vectis-space-6) var(--vectis-space-3);
+    padding: var(--vectis-control-size-overlay-padding-bar) var(--drawer-padding-inline);
+    padding-block-start: calc(
+      var(--vectis-control-size-overlay-padding-bar) + var(--drawer-safe-top)
+    );
+    border-block-end-width: 1px;
   }
 
   .v-drawer-titles {
@@ -410,9 +476,15 @@ defineExpose({
   .v-drawer-body {
     /* Stretched when short, so the footer stays at the bottom of the drawer. */
     flex: 1 0 auto;
-    padding: var(--vectis-space-1) var(--vectis-space-6) var(--vectis-space-3);
+    padding: var(--vectis-control-size-overlay-padding-body) var(--drawer-padding-inline);
     font-size: var(--vectis-text-body-md-size);
     line-height: var(--vectis-text-body-md-leading);
+  }
+
+  .v-drawer:not(:has(> .v-drawer-footer)) > .v-drawer-scroll > .v-drawer-body {
+    padding-block-end: calc(
+      var(--vectis-control-size-overlay-padding-body) + var(--drawer-safe-bottom)
+    );
   }
 
   .v-drawer-footer {
@@ -422,25 +494,24 @@ defineExpose({
     justify-content: flex-end;
     flex-wrap: wrap;
     gap: var(--vectis-space-3);
-    padding: var(--vectis-space-3) var(--vectis-space-6) var(--vectis-space-6);
+    padding: var(--vectis-control-size-overlay-padding-bar) var(--drawer-padding-inline);
+    padding-block-end: calc(
+      var(--vectis-control-size-overlay-padding-bar) + var(--drawer-safe-bottom)
+    );
+    border-block-start-width: 1px;
   }
 
-  /* Where scroll-state queries are missing, the sentinels simply stay transparent. */
-  @container scroll-state(scrollable: top) {
-    .v-drawer-edge[data-edge='top'] {
-      background: var(--vectis-color-border);
-    }
-  }
-
-  @container scroll-state(scrollable: bottom) {
-    .v-drawer-edge[data-edge='bottom'] {
-      background: var(--vectis-color-border);
+  @media (width < 40rem) {
+    .v-drawer {
+      --drawer-padding-inline: var(--vectis-space-4);
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
     .v-drawer,
-    .v-drawer::backdrop {
+    .v-drawer::backdrop,
+    .v-drawer-header,
+    .v-drawer-footer {
       transition: none;
     }
   }

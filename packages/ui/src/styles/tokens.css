@@ -298,6 +298,9 @@
     --vectis-control-size-tooltip-max: 18rem;
     --vectis-control-size-hover-card-max: 20rem;
     --vectis-control-size-dialog-width: 25rem;
+    --vectis-control-size-overlay-padding-inline: var(--vectis-space-6);
+    --vectis-control-size-overlay-padding-bar: var(--vectis-space-4);
+    --vectis-control-size-overlay-padding-body: var(--vectis-space-6);
     --vectis-control-size-command-palette-width: 40rem;
     --vectis-control-size-command-palette-list-max-block: 20rem;
     --vectis-control-size-command-palette-offset: 6rem;

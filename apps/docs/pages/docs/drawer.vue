@@ -2,6 +2,8 @@
 import api from '~/content/api/drawer'
 import DrawerBasic from '~/examples/drawer/Basic.vue'
 import drawerBasicSource from '~/examples/drawer/Basic.vue?raw'
+import DrawerDividers from '~/examples/drawer/Dividers.vue'
+import drawerDividersSource from '~/examples/drawer/Dividers.vue?raw'
 import DrawerNavigation from '~/examples/drawer/Navigation.vue'
 import drawerNavigationSource from '~/examples/drawer/Navigation.vue?raw'
 import DrawerSides from '~/examples/drawer/Sides.vue'
@@ -36,6 +38,12 @@ useDocsHead('drawer')
   <DocsProse keypath="drawer.examples.size.text" />
   <DocsExample :source="drawerSizeSource">
     <DrawerSize />
+  </DocsExample>
+
+  <h3 id="dividers">{{ t('drawer.examples.dividers.title') }}</h3>
+  <DocsProse keypath="drawer.examples.dividers.text" />
+  <DocsExample :source="drawerDividersSource">
+    <DrawerDividers />
   </DocsExample>
 
   <h3 id="navigation">{{ t('drawer.examples.navigation.title') }}</h3>

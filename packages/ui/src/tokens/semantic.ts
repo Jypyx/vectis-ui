@@ -364,6 +364,18 @@ export const semantic = {
       '25rem',
       'The default width of VDialog and VDialogAlert (400px), when no `width` is given',
     ),
+    'size-overlay-padding-inline': dimension(
+      '{space.6}',
+      'The space on either side of the header, body and footer of VDialog and VDrawer (24px)',
+    ),
+    'size-overlay-padding-bar': dimension(
+      '{space.4}',
+      'The space above and below the content of the header and footer of VDrawer, and of VDialog when `scrollable` (16px)',
+    ),
+    'size-overlay-padding-body': dimension(
+      '{space.6}',
+      'The space above and below the content of the body of VDrawer, and of VDialog when `scrollable` (24px)',
+    ),
     'size-command-palette-width': dimension(
       '40rem',
       'The default width of VCommandPalette (640px), when no `width` is given',

@@ -48,7 +48,48 @@ function holdExit() {
   return { finish, spy }
 }
 
-afterEach(() => vi.restoreAllMocks())
+/** Jsdom ships no IntersectionObserver: this one reports what the test tells it to. */
+function stubIntersectionObserver() {
+  const observed: Element[] = []
+  const disconnect = vi.fn()
+  let root: unknown
+  let notify: (entries: Partial<IntersectionObserverEntry>[]) => void = () => {}
+  vi.stubGlobal(
+    'IntersectionObserver',
+    class {
+      constructor(callback: typeof notify, options: IntersectionObserverInit) {
+        notify = callback
+        root = options.root
+      }
+      observe(el: Element) {
+        observed.push(el)
+      }
+      disconnect = disconnect
+    },
+  )
+  return {
+    disconnect,
+    root: () => root,
+    /** Whether the start, then the end, of the content is in view. */
+    async report(start: boolean, end: boolean) {
+      notify([
+        { target: observed.at(-2), isIntersecting: start },
+        { target: observed.at(-1), isIntersecting: end },
+      ])
+      await nextTick()
+    },
+  }
+}
+
+const overflowOf = (drawer: HTMLElement) => [
+  drawer.hasAttribute('data-overflow-top'),
+  drawer.hasAttribute('data-overflow-bottom'),
+]
+
+afterEach(() => {
+  vi.restoreAllMocks()
+  vi.unstubAllGlobals()
+})
 
 describe('VDrawer', () => {
   it('the trigger opens the drawer and synchronizes the v-model', async () => {
@@ -155,6 +196,58 @@ describe('VDrawer', () => {
     const { open, unmount } = await openHarness()
     unmount()
     expect(open.value).toBe(false)
+  })
+})
+
+describe('VDrawer — the dividers', () => {
+  it('dividers defaults to auto and is exposed as a data attribute', async () => {
+    expect((await openHarness()).drawer.dataset.dividers).toBe('auto')
+    for (const dividers of ['auto', 'always', 'none']) {
+      expect((await openHarness({ dividers })).drawer.dataset.dividers).toBe(dividers)
+    }
+  })
+
+  it('the overflow attributes follow the ends of the content, within the body', async () => {
+    const observer = stubIntersectionObserver()
+    const { drawer } = await openHarness({}, '<template #footer>Foot</template>')
+    expect(observer.root()).toBe(drawer.querySelector('.v-drawer-scroll'))
+    expect(overflowOf(drawer)).toEqual([false, false])
+    await observer.report(true, false)
+    expect(overflowOf(drawer)).toEqual([false, true])
+    await observer.report(false, false)
+    expect(overflowOf(drawer)).toEqual([true, true])
+    await observer.report(false, true)
+    expect(overflowOf(drawer)).toEqual([true, false])
+    await observer.report(true, true)
+    expect(overflowOf(drawer)).toEqual([false, false])
+  })
+
+  it('without a footer, the overflow is still reported', async () => {
+    const observer = stubIntersectionObserver()
+    const { drawer } = await openHarness()
+    expect(drawer.querySelector('.v-drawer-footer')).toBeNull()
+    await observer.report(true, false)
+    expect(overflowOf(drawer)).toEqual([false, true])
+  })
+
+  it('closing releases the observer, and the next opening starts afresh', async () => {
+    const observer = stubIntersectionObserver()
+    const { open, getDrawer } = await openHarness()
+    await observer.report(false, false)
+    open.value = false
+    await flush()
+    expect(observer.disconnect).toHaveBeenCalledTimes(1)
+    open.value = true
+    await flush()
+    expect(overflowOf(getDrawer()!)).toEqual([false, false])
+  })
+
+  it('unmounting releases the observer', async () => {
+    const observer = stubIntersectionObserver()
+    const { unmount } = await openHarness()
+    expect(observer.disconnect).not.toHaveBeenCalled()
+    unmount()
+    expect(observer.disconnect).toHaveBeenCalledTimes(1)
   })
 })
 

@@ -56,5 +56,8 @@ export default {
   ],
   cssVars: [
     { name: '--vectis-control-size-dialog-width', value: '25rem' },
+    { name: '--vectis-control-size-overlay-padding-inline', value: 'var(--vectis-space-6)' },
+    { name: '--vectis-control-size-overlay-padding-bar', value: 'var(--vectis-space-4)' },
+    { name: '--vectis-control-size-overlay-padding-body', value: 'var(--vectis-space-6)' },
   ],
 } satisfies PageApi

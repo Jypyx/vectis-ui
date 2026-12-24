@@ -10,6 +10,10 @@ export default {
       title: 'Size',
       text: '<code>size</code> sets the width of a drawer on a side, or the height of one at the top or bottom. <code>extent</code> replaces it with any CSS length. A strip of the page always stays uncovered.',
     },
+    dividers: {
+      title: 'Dividers',
+      text: 'With <code>dividers="auto"</code>, a line appears under the header or above the footer only while content is hidden past it. <code>always</code> keeps both lines, <code>none</code> removes them. The root carries <code>data-overflow-top</code> and <code>data-overflow-bottom</code> in all three modes, for styles of your own.',
+    },
     navigation: {
       title: 'Navigation',
       text: 'The body scrolls while the header and footer stay visible. Close the drawer when an item is selected.',
@@ -24,6 +28,8 @@ export default {
         side: 'Edge the drawer comes from. <code>start</code> and <code>end</code> follow the writing direction.',
         size: 'Width on a side, height at the top or bottom.',
         extent: 'Replaces <code>size</code>: pixels for numbers, otherwise a CSS length.',
+        dividers:
+          'Lines under the header and above the footer. <code>auto</code> shows each one while content is hidden past it.',
         hideClose: 'Hides the close button.',
         persistentBackdrop: 'Prevents outside clicks from closing the drawer.',
         persistentEscape:

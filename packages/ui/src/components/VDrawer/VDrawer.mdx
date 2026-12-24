@@ -53,11 +53,37 @@ clicked.
 
 ## Overflowing content
 
-The body scrolls while the header and the footer stay in place, and a hairline appears under the
-header or above the footer once content passes under it (scroll-state container queries, where
-supported).
+The body scrolls while the header and the footer stay in place, whatever the length of the
+content. The body's padding scrolls with it, so the content passes right under the dividers.
 
 <Canvas of={VDrawerStories.LongContent} />
+
+## Dividers
+
+`dividers` sets the lines between the body and the two bars:
+
+- `auto`, the default, draws the line under the header once the body has scrolled, and the one
+  above the footer while content remains below. Content that fits shows neither.
+- `always` keeps both, `none` removes both.
+
+The lines are always laid out and only change colour, so nothing moves when one appears. Two
+sentinels at the ends of the body, watched by an `IntersectionObserver`, tell whether content is
+hidden: they follow a scroll as well as content or a drawer changing size. The `<dialog>` carries
+the answer as `data-overflow-top` and `data-overflow-bottom` in the three modes, for styles of
+your own.
+
+<Canvas of={VDrawerStories.Dividers} />
+
+## Spacing
+
+The three zones share `--vectis-control-size-overlay-padding-inline`, the header and the footer
+take `--vectis-control-size-overlay-padding-bar` above and below, and the body
+`--vectis-control-size-overlay-padding-body`. VDialog reads the same tokens. In a viewport narrower
+than 640px, the sides of the drawer fall back to `--vectis-space-4`.
+
+On a page that extends under a notch or a home indicator (`viewport-fit=cover`), the header adds
+`env(safe-area-inset-top)` to its padding, and the footer, or the body without one,
+`env(safe-area-inset-bottom)`. A drawer at the top or bottom only adds the inset of its own edge.
 
 ## Accessibility
 
@@ -68,5 +94,5 @@ supported).
 - `showModal()` provides the focus trap, the inert page and the focus return to the trigger.
 - The cross is named by `closeLabel`, "Close" by default, from the design system dictionary.
 - A body that scrolls is reached by the keyboard through the focusable content it holds.
-- Under `prefers-reduced-motion: reduce` the drawer and its backdrop appear and disappear without
-  any transition.
+- Under `prefers-reduced-motion: reduce` the drawer, its backdrop and its dividers appear and
+  disappear without any transition.
