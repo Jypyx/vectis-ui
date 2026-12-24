@@ -121,7 +121,6 @@ const {
 } = useModalDialog(open, {
   persistentBackdrop: () => props.persistentBackdrop,
   persistentEscape: () => props.persistentEscape,
-  exitTransition: true,
 })
 
 const { scrollEl, startSentinelEl, endSentinelEl, overflowTop, overflowBottom, scrollTabindex } =

@@ -196,7 +196,7 @@ const resolvedLoadingText = computed(() => props.loadingText ?? m.value.common.l
 
 /** Whether the palette is showing. */
 const open = defineModel<boolean>('open', { default: false })
-/** What is typed in the search field. It is emptied each time the palette closes. */
+/** What is typed in the search field. It is emptied once the palette has closed. */
 const query = defineModel<string>('query', { default: '' })
 
 const {
@@ -303,7 +303,9 @@ type Node =
   | { kind: 'group'; key: string; label: string; labelId: string; rows: Row[] }
   | { kind: 'separator'; key: string }
 
-const nodes = computed<Node[]>(() => {
+const nodes = computed<Node[]>((shown) => {
+  // The rows stay as they were while the palette fades out, whatever the choice changed in `items`.
+  if (!open.value && shown) return shown
   const kept = new Set(filtered.value.map((e) => e.source))
   let source = 0
   let next = 0
@@ -368,9 +370,14 @@ watch(open, (value) => {
     emitSearch(term.value, true)
   } else {
     cancelSearch()
-    query.value = ''
-    activeIndex.value = -1
   }
+})
+
+// Emptied after the exit rather than on closing, or the whole list would flash back in the fade.
+watch(rendered, (value) => {
+  if (value) return
+  query.value = ''
+  activeIndex.value = -1
 })
 
 watch(term, (value) => {
@@ -473,7 +480,7 @@ defineExpose({
   close,
   /** Moves the focus to the search field, while the palette is open. */
   focus: (options?: FocusOptions) => inputEl.value?.focus(options),
-  /** The `<dialog>` element. It is null while closed: each opening builds a fresh one. */
+  /** The `<dialog>` element. It is null while closed, once the exit has played. */
   el: dialogEl,
 })
 </script>
@@ -632,6 +639,12 @@ defineExpose({
      * a medium row. The field and the footer use it to line up with them.
      */
     --command-palette-inset: calc(var(--vectis-space-2) + var(--vectis-space-4));
+    /*
+     * Explicit rather than left to the modal's UA style: a closed dialog is no longer modal, and
+     * must not fall back into the page while it fades out.
+     */
+    position: fixed;
+    inset: 0;
     inline-size: var(--command-palette-width);
     max-inline-size: calc(100dvi - 2 * var(--vectis-space-4));
     max-block-size: calc(
@@ -654,8 +667,11 @@ defineExpose({
     font-family: var(--vectis-text-family);
   }
 
-  /* The display above beats the browser's own rule hiding a closed dialog. */
-  .v-command-palette:not([open]) {
+  /*
+   * The display above beats the browser's own rule hiding a closed dialog. Once shown, the
+   * palette stays displayed until it is removed, its exit played.
+   */
+  .v-command-palette:not([open], [data-shown]) {
     display: none;
   }
 
@@ -812,10 +828,17 @@ defineExpose({
     }
   }
 
+  /* `overlay` switches at the end of the exit: the closed dialog fades out in the top layer. */
   .v-command-palette {
     transition:
       opacity var(--vectis-duration-base) var(--vectis-ease-default),
-      transform var(--vectis-duration-base) var(--vectis-ease-default);
+      transform var(--vectis-duration-base) var(--vectis-ease-default),
+      overlay var(--vectis-duration-base) allow-discrete;
+  }
+
+  .v-command-palette:not([open]) {
+    opacity: 0;
+    transform: scale(0.97);
   }
 
   @starting-style {
@@ -827,7 +850,14 @@ defineExpose({
 
   .v-command-palette::backdrop {
     background: var(--vectis-color-backdrop);
-    transition: opacity var(--vectis-duration-base) var(--vectis-ease-default);
+    transition:
+      opacity var(--vectis-duration-base) var(--vectis-ease-default),
+      display var(--vectis-duration-base) allow-discrete,
+      overlay var(--vectis-duration-base) allow-discrete;
+  }
+
+  .v-command-palette:not([open])::backdrop {
+    opacity: 0;
   }
 
   @starting-style {

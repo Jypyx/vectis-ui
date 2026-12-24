@@ -276,6 +276,28 @@ describe('VCommandPalette', () => {
     expect(query.value).toBe('')
   })
 
+  it('keeps the search and the rows as they were until the exit has played', async () => {
+    const { query, type, open, dialog, getDialog } = await openHarness()
+    await type('set')
+    // By class: the closing palette is inert, and role queries leave it out.
+    const rows = () => dialog.querySelectorAll('.v-command-palette-item').length
+    expect(rows()).toBe(1)
+    let finish = () => {}
+    const finished = new Promise<void>((resolve) => (finish = resolve))
+    vi.spyOn(Element.prototype, 'getAnimations').mockReturnValue([
+      { finished } as unknown as Animation,
+    ])
+    open.value = false
+    await flush()
+    expect(query.value).toBe('set')
+    expect(rows()).toBe(1)
+    finish()
+    await flush()
+    expect(query.value).toBe('')
+    expect(getDialog()).toBeNull()
+    vi.restoreAllMocks()
+  })
+
   it('loading shows a spinner, and announces the loading text while the list is empty', async () => {
     const { dialog, type } = await openHarness({ loading: true, loadingText: 'Searching…' })
     expect(dialog.querySelector('.v-command-palette-spinner')).not.toBeNull()

@@ -5,26 +5,26 @@ import { modalClosed, modalOpened } from './openModals'
 
 // @core
 /**
- * The bridge between a `v-model:open` and a native modal `<dialog>`, shared by VDialog and
- * VDrawer. Native showModal supplies top-layer placement and modal focus; this bridges the model
- * to the imperative open and close, and provides guarded dismissal where closedBy is absent.
+ * The bridge between a `v-model:open` and a native modal `<dialog>`, shared by VDialog, VDrawer
+ * and VCommandPalette. Native showModal supplies top-layer placement and modal focus; this bridges
+ * the model to the imperative open and close, and provides guarded dismissal where closedBy is
+ * absent.
  *
- * The element is rendered only while it is needed. With `exitTransition`, it outlives its
- * closing until the transitions it runs on the way out have finished, and carries `data-shown`
- * from its first opening until it is removed: the stylesheet keeps it displayed by that.
+ * The element is rendered only while it is needed. It outlives its closing until the transitions
+ * it runs on the way out have finished, and carries `data-shown` from its first opening until it
+ * is removed: the stylesheet keeps it displayed by that.
  */
 export function useModalDialog(
   open: Ref<boolean>,
   options: {
     persistentBackdrop: () => boolean
     persistentEscape: () => boolean
-    exitTransition?: boolean
   },
 ) {
   const attrs = useAttrs()
   const dialogEl = ref<HTMLDialogElement | null>(null)
 
-  /** Whether the `<dialog>` is in the page: while open, and through its exit if it has one. */
+  /** Whether the `<dialog>` is in the page: while open, and through its exit. */
   const leaving = ref(false)
   const rendered = computed(() => open.value || leaving.value)
 
@@ -52,6 +52,9 @@ export function useModalDialog(
   }
 
   function present(dialog: HTMLDialogElement) {
+    dialog.removeAttribute('inert')
+    // Safari still takes the dialog for inert until the next layout, and would not focus it.
+    dialog.getBoundingClientRect()
     dialog.showModal()
     modalOpened(dialog)
   }
@@ -61,7 +64,7 @@ export function useModalDialog(
     const dialog = dialogEl.value
     if (!value) {
       // The close event is queued, and `v-if` would remove the element before it comes.
-      if (options.exitTransition && dialog?.open) leaving.value = true
+      if (dialog?.open) leaving.value = true
       modalClosed(dialog)
       dialog?.close()
     }
@@ -76,7 +79,7 @@ export function useModalDialog(
     (dialog) => {
       if (!dialog) return
       present(dialog)
-      if (options.exitTransition) dialog.setAttribute('data-shown', '')
+      dialog.setAttribute('data-shown', '')
     },
     { flush: 'post' },
   )
@@ -89,6 +92,9 @@ export function useModalDialog(
   async function leave(dialog: HTMLDialogElement) {
     const closing = ++closings
     leaving.value = true
+    // Opened with nothing focused, the dialog keeps the focus once closed: a second Enter during
+    // the exit would press the same control again.
+    dialog.setAttribute('inert', '')
     // Reading the animations flushes the style change the closing made, so the exit
     // transitions have already started. A reversed or cancelled one rejects: either way it is
     // over.
@@ -96,14 +102,14 @@ export function useModalDialog(
     if (closing === closings && !open.value) leaving.value = false
   }
 
-  // Ignore close events from replaced elements: the queued event from a quick close-and-reopen
-  // must not close the new dialog.
+  // The close event is queued: one from a quick close-and-reopen finds the dialog open again, or
+  // replaced, and must not close it.
   function onClose(event: Event) {
     const dialog = dialogEl.value
-    if (!dialog || event.target !== dialog) return
+    if (!dialog || event.target !== dialog || dialog.open) return
     modalClosed(dialog)
     open.value = false
-    if (options.exitTransition) void leave(dialog)
+    void leave(dialog)
   }
 
   // @core

@@ -23,7 +23,7 @@ button that opens it. The cross, Escape and a click on the backdrop close it, an
 event puts the model back in step. `persistentBackdrop` and `persistentEscape` restrict those
 routes exactly as on VDialog. `show()`, `close()` and `el` are exposed through a `ref`.
 
-The `<dialog>` is rendered only while it is needed. Unlike VDialog, it stays in the page after
+The `<dialog>` is rendered only while it is needed. As with VDialog, it stays in the page after
 closing until it has slid out: `data-shown` keeps the closed drawer displayed, `overlay`,
 transitioned with `transition-behavior: allow-discrete`, keeps it in the top layer for the
 duration of the exit, and VDrawer removes the element once `getAnimations()` reports the

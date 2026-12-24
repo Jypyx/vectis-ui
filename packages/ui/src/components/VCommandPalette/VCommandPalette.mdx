@@ -36,7 +36,7 @@ The search matches the label and the keywords, ignoring case and accents, and ke
 `items`. A block with no match disappears, name included, and a separator left at an end or next
 to another is not drawn. `filter` takes a rule of your own, or `false` when the source filters.
 
-`v-model:query` holds what is typed, and is emptied each time the palette closes. `search`
+`v-model:query` holds what is typed, and is emptied once the palette has faded out. `search`
 reports it after `searchDebounce` milliseconds, and at once on opening; the same term is never
 reported twice in a row. `loading` shows a spinner in the field, and a loading row while there is
 nothing to show yet.
@@ -65,7 +65,7 @@ left out on touch-only devices, where no keyboard is expected; a custom `#footer
 that opens it. `shortcut` (`mod+k` for ⌘K on a Mac and Ctrl+K elsewhere) listens on the whole page
 for a combination that opens the palette, and closes it again from its own field. It is ignored
 while typing in another field, and adds `aria-keyshortcuts` to `triggerProps`. Escape and a click
-on the backdrop close it. `show()`, `close()`, `focus()` and `el` are exposed through a `ref`.
+on the backdrop close it. It fades out as VDialog does, its rows unchanged until it is gone. `show()`, `close()`, `focus()` and `el` are exposed through a `ref`.
 
 ## Accessibility
 
@@ -82,5 +82,5 @@ on the backdrop close it. `show()`, `close()`, `focus()` and `el` are exposed th
 - "No results" and the loading text are announced by a status region outside the listbox.
 - The footer listing the keys is hidden from assistive technology, which the combobox already
   informs.
-- The active row stays marked in forced colours, and the palette appears without transition under
+- The active row stays marked in forced colours, and the palette opens and closes without transition under
   `prefers-reduced-motion: reduce`.

@@ -183,6 +183,12 @@ export const Default: Story = {
     const active = () => document.getElementById(again.input.getAttribute('aria-activedescendant')!)
     await waitFor(() => expect(active()?.textContent).toContain('Go to projects'))
     expect(active()?.getAttribute('aria-selected')).toBe('true')
+
+    // Reopened during its exit, it takes the focus back.
+    again.palette.close()
+    await waitFor(() => expect(again.palette.inert).toBe(true))
+    trigger.click()
+    await opened(canvasElement)
   },
 }
 

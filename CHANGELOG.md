@@ -8,9 +8,11 @@ Notable changes to `vectis-ui`. The package follows [Semantic Versioning](https:
 
 - **VDialog and VDialogAlert no longer draw a line where content is hidden**, which they did in Chrome and Edge. `dividers="auto"` brings the lines back, in every browser, with more room around the body. The default spacing is unchanged from 640px up.
 - **VDrawer lays its header and footer out as bars**: 16px above and below the header, body and footer, 24px on the sides.
+- **VDialog, VDialogAlert and VCommandPalette stay in the page while they fade out**, 200ms after `open` turns false. Their slots are still rendered meanwhile: content reading data that closing resets needs a guard, such as `item?.name`. The `query` of VCommandPalette is emptied at the end of the fade.
 
 ### Added
 
+- VDialog, VDialogAlert and VCommandPalette fade out when they close, as they fade in when they open. In Safari and Firefox the backdrop still disappears at once.
 - VDialog, VDialogAlert and VDrawer take `dividers`. `auto` draws a line under the header or above the footer only while content is hidden past it, now in Safari and Firefox too; `always` keeps both lines and `none` removes them. On VDialog and VDialogAlert, `auto` and `always` also lay the header and footer out as bars, with the spacing of VDrawer. `dividers` defaults to `none` on VDialog and VDialogAlert, and to `auto` on VDrawer. The `DialogDividers` and `DrawerDividers` types are exported.
 - VDialog and VDrawer carry `data-overflow-top` and `data-overflow-bottom` while content is hidden at that end.
 - The `--vectis-control-size-overlay-padding-*` tokens set the spacing of VDialog and VDrawer.
@@ -23,6 +25,7 @@ Notable changes to `vectis-ui`. The package follows [Semantic Versioning](https:
 
 ### Fixed
 
+- A VDrawer reopened right after closing no longer closes again, and takes the focus back in Safari.
 - The body of a VDialog or VDrawer that scrolls with nothing focusable inside can be reached by the keyboard in Safari.
 
 ## [0.20.1] - 2026-11-07

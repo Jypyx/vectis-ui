@@ -142,7 +142,7 @@ defineExpose({
    * `persistentBackdrop` governing only the two routes the reader can take.
    */
   close,
-  /** The `<dialog>` element. It is null while closed: each opening builds a fresh one. */
+  /** The `<dialog>` element. It is null while closed, once the exit has played. */
   el: dialogEl,
 })
 </script>
@@ -235,6 +235,12 @@ defineExpose({
      */
     --dialog-width: var(--vectis-control-size-dialog-width);
     --dialog-padding-inline: var(--vectis-control-size-overlay-padding-inline);
+    /*
+     * Explicit rather than left to the modal's UA style: a closed dialog is no longer modal, and
+     * must not fall back into the page while it fades out.
+     */
+    position: fixed;
+    inset: 0;
     inline-size: var(--dialog-width);
     max-inline-size: calc(100dvi - 2 * var(--vectis-space-4));
     /* A centred dialog clears a notch or a home indicator by keeping as far from both edges. */
@@ -263,10 +269,12 @@ defineExpose({
 
   /*
    * An indispensable guard. The browser hides a closed dialog with a rule of its own, but any
-   * display we declare above beats it; so without this, a closed dialog would sit in the page
-   * at the top left, swallowing clicks.
+   * display we declare above beats it; so without this, a server-rendered dialog would sit in the
+   * page before its first opening, swallowing clicks. Once shown it stays displayed until it is
+   * removed, its exit played: a transition of `display` would not hold it, Firefox and Safari
+   * dropping that one on a closing dialog.
    */
-  .v-dialog:not([open]) {
+  .v-dialog:not([open], [data-shown]) {
     display: none;
   }
 
@@ -412,16 +420,17 @@ defineExpose({
     }
   }
 
-  /*
-   * The dialog animates on the way in and not on the way out. Since it is removed from the page
-   * the moment it closes, there is nothing left to animate out; that is the price of the clean
-   * slate the lazy rendering buys, and it also spares the extra declarations an exit animation
-   * would need.
-   */
+  /* `overlay` switches at the end of the exit: the closed dialog fades out in the top layer. */
   .v-dialog {
     transition:
       opacity var(--vectis-duration-base) var(--vectis-ease-default),
-      transform var(--vectis-duration-base) var(--vectis-ease-default);
+      transform var(--vectis-duration-base) var(--vectis-ease-default),
+      overlay var(--vectis-duration-base) allow-discrete;
+  }
+
+  .v-dialog:not([open]) {
+    opacity: 0;
+    transform: scale(0.97);
   }
 
   @starting-style {
@@ -433,7 +442,14 @@ defineExpose({
 
   .v-dialog::backdrop {
     background: var(--vectis-color-backdrop);
-    transition: opacity var(--vectis-duration-base) var(--vectis-ease-default);
+    transition:
+      opacity var(--vectis-duration-base) var(--vectis-ease-default),
+      display var(--vectis-duration-base) allow-discrete,
+      overlay var(--vectis-duration-base) allow-discrete;
+  }
+
+  .v-dialog:not([open])::backdrop {
+    opacity: 0;
   }
 
   @starting-style {

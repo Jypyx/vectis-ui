@@ -125,7 +125,19 @@ export const Default: Story = {
       return el!
     })
 
-    await userEvent.click(within(dialog).getByRole('button', { name: 'Close' }))
+    await waitFor(() => expect(dialog.getAnimations()).toHaveLength(0))
+    const box = dialog.getBoundingClientRect()
+
+    dialog.close()
+    // Closed, it fades out where it stood, then leaves the page.
+    expect(dialog.getAnimations().length).toBeGreaterThan(0)
+    expect(getComputedStyle(dialog).display).toBe('flex')
+    expect(dialog.getBoundingClientRect().top).toBeCloseTo(box.top, 0)
+    await waitFor(() => expect(canvasElement.querySelector('.v-dialog')).toBeNull())
+
+    await userEvent.click(canvas.getByRole('button', { name: 'Open the modal' }))
+    const reopened = await waitFor(() => canvas.getByRole('dialog'))
+    await userEvent.click(within(reopened).getByRole('button', { name: 'Close' }))
     await waitFor(() => expect(canvasElement.querySelector('.v-dialog')).toBeNull())
   },
 }

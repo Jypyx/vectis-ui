@@ -75,7 +75,7 @@ defineExpose({
   show: (): Promise<void> => dialogRef.value?.show() ?? Promise.resolve(),
   /** Closes it. The footer's buttons are the reader's only way out; this is yours. */
   close: () => dialogRef.value?.close(),
-  /** The `<dialog>` element. It is null while closed: each opening builds a fresh one. */
+  /** The `<dialog>` element. It is null while closed, once the exit has played. */
   el: computed(() => dialogRef.value?.el ?? null),
 })
 </script>

@@ -227,6 +227,44 @@ describe('VDialog', () => {
   })
 })
 
+describe('VDialog — the exit', () => {
+  it('stays in the page, closed and inert, until its exit transitions have finished', async () => {
+    const { open, getDialog, dialog } = await openHarness()
+    let finish = () => {}
+    const finished = new Promise<void>((resolve) => (finish = resolve))
+    vi.spyOn(Element.prototype, 'getAnimations').mockReturnValue([
+      { finished } as unknown as Animation,
+    ])
+    open.value = false
+    await flush()
+    expect(getDialog()).toBe(dialog)
+    expect(dialog.open).toBe(false)
+    expect(dialog.hasAttribute('inert')).toBe(true)
+
+    open.value = true
+    await flush()
+    expect(dialog.open).toBe(true)
+    expect(dialog.hasAttribute('inert')).toBe(false)
+
+    open.value = false
+    await flush()
+    finish()
+    await flush()
+    expect(getDialog()).toBeNull()
+    vi.restoreAllMocks()
+  })
+})
+
+describe('VDialog — a quick close-and-reopen', () => {
+  it('ignores the close event that arrives once the dialog is open again', async () => {
+    const { open, dialog } = await openHarness()
+    dialog.dispatchEvent(new Event('close'))
+    await flush()
+    expect(open.value).toBe(true)
+    expect(dialog.open).toBe(true)
+  })
+})
+
 describe('VDialogAlert — the imperative API', () => {
   it('hands through the same three members VDialog exposes', async () => {
     const holder = ref<InstanceType<typeof VDialogAlert> | null>(null)
