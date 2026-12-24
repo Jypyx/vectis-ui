@@ -17,7 +17,7 @@ Notable changes to `vectis-ui`. The package follows [Semantic Versioning](https:
 
 ### Changed
 
-- In a viewport narrower than 640px, VDialog and VDrawer take 16px on the sides instead of 24px.
+- In a viewport narrower than 640px, VDialog, VDrawer and VCommandPalette take 16px on the sides instead of 24px.
 - VDialog and VDrawer keep clear of the safe areas at the top and bottom of the screen.
 - VDialog and VDrawer render no header when nothing would fill it.
 

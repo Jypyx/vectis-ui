@@ -801,6 +801,17 @@ defineExpose({
     gap: var(--vectis-space-1);
   }
 
+  @media (width < 40rem) {
+    .v-command-palette {
+      --command-palette-inset: var(--vectis-space-4);
+    }
+
+    /* The rows give up the same 8px, to stay in line. `[data-size]` outranks the size recipe. */
+    .v-command-palette-list.v-control[data-size] {
+      --control-padding-inline: var(--vectis-space-2);
+    }
+  }
+
   .v-command-palette {
     transition:
       opacity var(--vectis-duration-base) var(--vectis-ease-default),

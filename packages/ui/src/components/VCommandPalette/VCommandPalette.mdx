@@ -10,7 +10,8 @@ walk it with the arrows, run a command with Enter. Like VDialog and VDrawer it i
 `showModal()` through `useModalDialog`, so the top layer, the backdrop, the focus trap, the inert
 page and the focus returned to the trigger are all native. The page behind does not scroll while it
 is open. The palette sits near the top of the viewport rather than in its centre, so the field
-stays still while the list changes height.
+stays still while the list changes height. In a viewport narrower than 640px, its content starts 16px
+from the sides instead of 24px, as in VDialog and VDrawer.
 
 <Canvas of={VCommandPaletteStories.Default} />
 
