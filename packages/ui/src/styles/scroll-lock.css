@@ -7,7 +7,16 @@
     overflow: hidden;
   }
 
+  /*
+   * No `::backdrop` reaches the kept space, which Chromium fills with the background colour of
+   * `<html>` alone: it takes the backdrop's colour, and the image over it keeps the rest of the
+   * page undimmed. The browser's own canvas shows through the backdrop there, not the surface: on
+   * a strongly tinted surface the shade is slightly off. In an iframe the space stays transparent
+   * and shows the host page, whatever is declared here.
+   */
   [data-vectis-scroll-lock='gutter'] {
     scrollbar-gutter: stable;
+    background: linear-gradient(var(--vectis-color-surface), var(--vectis-color-surface))
+      var(--vectis-color-backdrop);
   }
 }

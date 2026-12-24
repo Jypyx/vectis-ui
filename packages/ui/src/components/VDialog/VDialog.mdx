@@ -38,8 +38,9 @@ property (Safari, Firefox) take it out of the top layer as soon as it closes: th
 disappears at once, and the dialog fades out above the page.
 
 **Page scroll**: the page behind does not scroll while a modal is open, and keeps its position. The
-space of its scrollbar is kept, so the layout does not shift. The lock is an `overflow: hidden` on
-`<html>`: an `overflow` of your own on that element takes precedence over it.
+space of its scrollbar is kept, so the layout does not shift, and dimmed like the page. In an iframe,
+as in this Storybook, that space shows the host page instead. The lock is an `overflow: hidden` and
+a `background` on `<html>`: your own on that element take precedence over them.
 
 VDialogAlert exposes the same three members, handed straight through: it is VDialog with its
 options fixed, and the one dialog a reader cannot dismiss by Escape or by clicking outside must
