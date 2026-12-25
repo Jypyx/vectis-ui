@@ -1,6 +1,6 @@
 {
   "name": "vectis-ui",
-  "version": "0.20.1",
+  "version": "0.21.0",
   "description": "Vue 3 design system — HTML/CSS first, CSS tokens, Nuxt 3 and 4 (SSR) compatible",
   "type": "module",
   "license": "MIT",

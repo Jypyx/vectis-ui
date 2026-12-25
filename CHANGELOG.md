@@ -2,16 +2,22 @@
 
 Notable changes to `vectis-ui`. The package follows [Semantic Versioning](https://semver.org/): while the major version is 0, a minor release may change the public API.
 
-## [Unreleased]
+## [0.21.0] - 2026-12-25
 
 ### Upgrading from 0.20.x
 
 - **VDialog and VDialogAlert no longer draw a line where content is hidden**, which they did in Chrome and Edge. `dividers="auto"` brings the lines back, in every browser, with more room around the body. The default spacing is unchanged from 640px up.
 - **VDrawer lays its header and footer out as bars**: 16px above and below the header, body and footer, 24px on the sides.
 - **VDialog, VDialogAlert and VCommandPalette stay in the page while they fade out**, 200ms after `open` turns false. Their slots are still rendered meanwhile: content reading data that closing resets needs a guard, such as `item?.name`. The `query` of VCommandPalette is emptied at the end of the fade.
+- **VDateInput, VColorInput and VTimeInput download their picker on the first opening**, and show a spinner until it is there. A test that opens one of these fields must await its picker. The time list of VTimeInput is not concerned.
+- **Times on the 24-hour clock are written on two digits**, `09:30` instead of `9:30`, in the time list of VTimeInput and in VCalendar. Searching the list for `9:30` or `930` still finds the time.
+- **A date range always has a space on each side of its dash**, in VCalendar and in VDateInput: French goes from `5–11 janvier 2026` to `5 – 11 janvier 2026`.
 
 ### Added
 
+- VCopyButton, an icon button that writes its `value` to the clipboard. It announces the copy, shows a check mark for two seconds and emits `copy`, or `error` when the browser refuses or the page is not served over HTTPS. Its announcement is the `copyButton.copied` message.
+- VImage, an `<img>` that reserves its room with `ratio`, fills it according to `fit`, and shows its `#fallback` slot when the picture is missing or fails to load, including before hydration. The `ImageFit` type is exported.
+- The `content_copy` built-in icon, importable from `vectis-ui/icons`.
 - VDialog, VDialogAlert and VCommandPalette fade out when they close, as they fade in when they open. In Safari and Firefox the backdrop still disappears at once.
 - VDialog, VDialogAlert and VDrawer take `dividers`. `auto` draws a line under the header or above the footer only while content is hidden past it, now in Safari and Firefox too; `always` keeps both lines and `none` removes them. On VDialog and VDialogAlert, `auto` and `always` also lay the header and footer out as bars, with the spacing of VDrawer. `dividers` defaults to `none` on VDialog and VDialogAlert, and to `auto` on VDrawer. The `DialogDividers` and `DrawerDividers` types are exported.
 - VDialog and VDrawer carry `data-overflow-top` and `data-overflow-bottom` while content is hidden at that end.
@@ -22,11 +28,24 @@ Notable changes to `vectis-ui`. The package follows [Semantic Versioning](https:
 - In a viewport narrower than 640px, VDialog, VDrawer and VCommandPalette take 16px on the sides instead of 24px.
 - VDialog and VDrawer keep clear of the safe areas at the top and bottom of the screen.
 - VDialog and VDrawer render no header when nothing would fill it.
+- A component only brings the English messages it reads, instead of the whole dictionary. Imported alone, VButton goes from 3.9 to 2.2 kB gzip and VSpinner from 2.3 to 0.6 kB.
+- Without the picker it now downloads on demand, VColorInput goes from 19.7 to 9.8 kB gzip in an application, VDateInput from 15.2 to 11.6 kB and VTimeInput from 25.1 to 21.8 kB.
+- The package no longer declares a Node version in `engines`, which made it refuse to install on Node 22 and 24 under `engine-strict`.
 
 ### Fixed
 
+- The page behind an open VDialog, VDrawer or VCommandPalette no longer scrolls. The space of its scrollbar is kept, so the layout does not shift, and dimmed with the page. Meanwhile `<html>` takes an `overflow` and a `background`, which your own styles on that element override.
+- A toast or a VSnackbar shown above an open modal can be focused and closed, instead of being inert and closing the modal behind it.
+- VDrawer plays its exit when the model closes it, and in Safari and Firefox however it closes.
 - A VDrawer reopened right after closing no longer closes again, and takes the focus back in Safari.
 - The body of a VDialog or VDrawer that scrolls with nothing focusable inside can be reached by the keyboard in Safari.
+- A looping VCarousel no longer rests between two slides in Firefox.
+- `spread` takes effect in Safari on VSwitch, VCheckbox and VRadio.
+- A `virtual` VCombobox scrolls in Safari, instead of returning to the top of its list.
+- VProgressCircular shows its value in Firefox, which drew the ring full.
+- Server-rendered times and date ranges hydrate without a mismatch in Firefox and Safari.
+
+**Full diff:** [v0.20.1...v0.21.0](https://github.com/Jypyx/vectis-ui/compare/v0.20.1...v0.21.0)
 
 ## [0.20.1] - 2026-11-07
 
