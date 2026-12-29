@@ -101,6 +101,13 @@ const t = storyText({
     addTag: 'Add a tag…',
     freeTags: 'Free entry (no options)',
     suggestedTags: 'Suggestions, extended as values are created',
+    longList: 'Long labels',
+    longGroups: 'Long labels, grouped',
+    longVirtual: 'Long labels, virtual',
+    shortList: 'Short list',
+    address: (n: number) => `${n} avenue of the Botanical Garden, Saint-Remy-les-Chevreuse`,
+    addressDetail: 'Residential address',
+    shortAddress: 'Paris',
   },
   fr: {
     chooseCountry: 'Choisir un pays…',
@@ -138,6 +145,13 @@ const t = storyText({
     addTag: 'Ajouter une étiquette…',
     freeTags: 'Saisie libre (sans options)',
     suggestedTags: 'Suggestions, enrichies à chaque création',
+    longList: 'Libellés longs',
+    longGroups: 'Libellés longs, groupés',
+    longVirtual: 'Libellés longs, virtuel',
+    shortList: 'Liste courte',
+    address: (n: number) => `${n} avenue du Jardin botanique, Saint-Rémy-lès-Chevreuse`,
+    addressDetail: 'Adresse résidentielle',
+    shortAddress: 'Paris',
   },
 })
 
@@ -1032,5 +1046,117 @@ export const TwoComboboxes: Story = {
     await userEvent.click(first!)
     await waitFor(() => expect(canvas.getByRole('option', { name: 'France' })).toBeVisible())
     await expect(second!).toHaveAttribute('aria-expanded', 'false')
+  },
+}
+
+/**
+ * An option takes the height of its content, whether its label wraps or the `#option` slot adds
+ * lines: a list too tall for the panel scrolls instead of squashing its rows.
+ */
+export const LongOptions: Story = {
+  args: { size: 'lg' },
+  render: (args) => ({
+    components: { VCombobox },
+    setup: () => {
+      const addresses = (count: number): ComboboxOption[] =>
+        Array.from({ length: count }, (_, i) => ({ value: i + 1, label: t.value.address(i + 1) }))
+      const short = computed<ComboboxOption>(() => ({
+        value: 'short',
+        label: t.value.shortAddress,
+      }))
+      const fields = computed(() => [
+        { label: t.value.longList, options: [short.value, ...addresses(6)] },
+        {
+          label: t.value.longGroups,
+          options: [
+            { label: t.value.address(0), options: addresses(6) },
+            { separator: true as const },
+            short.value,
+          ],
+        },
+        { label: t.value.longVirtual, options: [short.value, ...addresses(60)], virtual: true },
+        { label: t.value.shortList, options: [short.value, ...addresses(1)] },
+      ])
+      return { args, t, fields }
+    },
+    template: `
+      <div style="display: grid; gap: 16px; width: 340px">
+        <VCombobox v-for="field in fields" :key="field.label" v-bind="{ ...args, ...field }">
+          <template #option="{ option }">
+            <span v-if="option.value === 'short'">{{ option.label }}</span>
+            <span v-else style="display: grid; max-inline-size: 16rem">
+              <span>{{ option.label }}</span>
+              <small style="color: var(--vectis-color-text-muted)">{{ t.addressDetail }}</small>
+            </span>
+          </template>
+        </VCombobox>
+      </div>
+    `,
+  }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+
+    /**
+     * No row is shorter than its content, and none runs into the next. The label is measured
+     * beside `scrollHeight`, which leaves out what a centred content spills over the top.
+     */
+    async function expectRowsApart(listbox: HTMLElement) {
+      const rows = within(listbox).getAllByRole('option')
+      for (const [i, row] of rows.entries()) {
+        await expect(row.scrollHeight).toBeLessThanOrEqual(row.offsetHeight)
+        const label = row.querySelector<HTMLElement>('.v-listbox-option-label')!
+        await expect(label.offsetHeight).toBeLessThan(row.offsetHeight)
+        const next = rows[i + 1]?.getBoundingClientRect()
+        if (next) await expect(next.top).toBeGreaterThanOrEqual(row.getBoundingClientRect().bottom)
+      }
+    }
+
+    for (const [name, scrolls] of [
+      ['Long labels', true],
+      ['Long labels, grouped', true],
+      ['Short list', false],
+      ['Long labels, virtual', true],
+    ] as const) {
+      const input = canvas.getByRole('combobox', { name })
+      await userEvent.click(input)
+      const listbox = await canvas.findByRole('listbox')
+      await waitFor(() => expect(within(listbox).getAllByRole('option')[0]).toBeVisible())
+      await expectRowsApart(listbox)
+      await expect(listbox.scrollHeight > listbox.clientHeight).toBe(scrolls)
+
+      // A short option keeps the height of the field.
+      const short = within(listbox).getByRole('option', { name: 'Paris' })
+      await expect(short.offsetHeight).toBe(48)
+      if (name !== 'Long labels, virtual') {
+        await userEvent.keyboard('{Escape}')
+        await waitFor(() => expect(listbox).not.toBeVisible())
+      }
+    }
+
+    // The virtual mode measures each row: the arrows keep the highlighted one whole in the panel.
+    const input = canvas.getByRole('combobox', { name: 'Long labels, virtual' })
+    const listbox = canvas.getByRole('listbox')
+    const expectActiveInView = (label: RegExp) =>
+      waitFor(() => {
+        const active = document.getElementById(input.getAttribute('aria-activedescendant')!)!
+        expect(active).toHaveTextContent(label)
+        const row = active.getBoundingClientRect()
+        const box = listbox.getBoundingClientRect()
+        expect(row.top).toBeGreaterThanOrEqual(box.top)
+        expect(row.bottom).toBeLessThanOrEqual(box.bottom)
+      })
+    for (let n = 1; n <= 12; n++) {
+      await userEvent.keyboard('{ArrowDown}')
+      await expectActiveInView(new RegExp(`^${n} avenue`))
+    }
+    await expectRowsApart(listbox)
+    listbox.scrollTop = listbox.scrollHeight / 2
+    await waitFor(() =>
+      expect(within(listbox).getAllByRole('option').at(-1)).toHaveTextContent(/^[3-4]\d avenue/),
+    )
+    await expectRowsApart(listbox)
+    await userEvent.keyboard('{ArrowUp}')
+    await expectActiveInView(/^11 avenue/)
+    await expectRowsApart(listbox)
   },
 }

@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite'
 import { expect, userEvent, waitFor, within } from 'storybook/test'
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 
 import { storyText } from '../../stories/storyText'
 import VSelect from './VSelect.vue'
@@ -62,6 +62,8 @@ const t = storyText({
     frozenHint: 'Set by your subscription.',
     required: 'Choose a country to continue.',
     submit: 'Submit',
+    deliveryAddress: 'Delivery address',
+    address: (n: number) => `${n} avenue of the Botanical Garden, Saint-Remy-les-Chevreuse`,
     reset: 'Reset',
     small: 'Small',
     medium: 'Medium',
@@ -78,6 +80,8 @@ const t = storyText({
     frozenHint: 'Défini par votre abonnement.',
     required: 'Choisissez un pays pour continuer.',
     submit: 'Envoyer',
+    deliveryAddress: 'Adresse de livraison',
+    address: (n: number) => `${n} avenue du Jardin botanique, Saint-Rémy-lès-Chevreuse`,
     reset: 'Réinitialiser',
     small: 'Petit',
     medium: 'Moyen',
@@ -398,5 +402,54 @@ export const InAForm: Story = {
 
     await userEvent.click(canvas.getByRole('button', { name: 'Reset' }))
     await waitFor(() => expect(trigger).toHaveTextContent('Choose a country…'))
+  },
+}
+
+/**
+ * An option takes the height of its content: a list too tall for the panel scrolls instead of
+ * squashing the rows whose label wraps.
+ */
+export const LongOptions: Story = {
+  render: (args) => ({
+    components: { VSelect },
+    setup: () => {
+      const addresses = (count: number, from = 1) =>
+        Array.from({ length: count }, (_, i) => ({
+          value: from + i,
+          label: t.value.address(from + i),
+        }))
+      const options = computed<SelectItem[]>(() => [
+        ...addresses(6),
+        { label: t.value.country, options: [...addresses(4, 7), { value: 'fr', label: 'France' }] },
+      ])
+      return { args, t, options, value: ref('') }
+    },
+    template: `
+      <div style="width: 300px">
+        <VSelect v-bind="args" v-model="value" size="lg" :options="options" :label="t.deliveryAddress">
+          <template #option="{ option }">
+            <span style="display: block; max-inline-size: 12rem">{{ option.label }}</span>
+          </template>
+        </VSelect>
+      </div>
+    `,
+  }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    await userEvent.click(canvas.getByRole('combobox'))
+    const listbox = await canvas.findByRole('listbox')
+    const rows = within(listbox).getAllByRole('option')
+    await waitFor(() => expect(rows[0]).toBeVisible())
+    await expect(listbox.scrollHeight).toBeGreaterThan(listbox.clientHeight)
+    for (const [i, row] of rows.entries()) {
+      await expect(row.scrollHeight).toBeLessThanOrEqual(row.offsetHeight)
+      // `scrollHeight` leaves out what a centred content spills over the top.
+      const label = row.querySelector<HTMLElement>('.v-listbox-option-label')!
+      await expect(label.offsetHeight).toBeLessThan(row.offsetHeight)
+      const next = rows[i + 1]?.getBoundingClientRect()
+      if (next) await expect(next.top).toBeGreaterThanOrEqual(row.getBoundingClientRect().bottom)
+    }
+    // A short option keeps the height of the field.
+    await expect(rows.at(-1)!.offsetHeight).toBe(48)
   },
 }

@@ -68,8 +68,12 @@ function onClick() {
      * icons follow through the same inheritance. The type is composite, exactly as in a menu
      * row: the SIZE comes from the scale, the line height stays that of body text; a unitless
      * ratio, so it follows the size; and the weight stays regular, since a row may wrap.
+     *
+     * It refuses to shrink: the panel is a column of bounded height that scrolls, and the minimum
+     * height below replaces the automatic one that would keep a wrapped row as tall as its content.
      */
     display: flex;
+    flex: none;
     align-items: center;
     gap: var(--control-gap);
     width: 100%;
