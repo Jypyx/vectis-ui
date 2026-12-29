@@ -34,6 +34,7 @@ export default {
         { name: 'filter', type: 'ComboboxFilter', default: 'true' },
         { name: 'creatable', type: 'boolean', default: 'false' },
         { name: 'searchDebounce', type: 'number', default: '250' },
+        { name: 'minSearchLength', type: 'number', default: '0' },
         { name: 'loading', type: 'boolean', default: 'false' },
         { name: 'loadingText', type: 'string' },
         { name: 'hasMore', type: 'boolean', default: 'false' },

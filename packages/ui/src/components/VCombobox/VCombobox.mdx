@@ -109,6 +109,23 @@ The component does not cancel in-flight requests: it is up to the consumer to ig
 
 <Canvas of={VComboboxStories.AsynchronousSearch} />
 
+### Waiting for a search
+
+A source searched online (a city, a street, a product) has nothing to offer before something is
+typed. `min-search-length` keeps the list closed until the search, trimmed, reaches that many
+characters: `1` waits for anything at all, `3` suits a source that refuses shorter terms. Neither a
+click nor the arrows open the list before that, and `search` is never emitted below the length. It
+is emitted **immediately** when the length is reached, then debounced as usual.
+
+Erasing below the length hides the list again and drops the pending request. A chosen value is a
+label, not a search: the list stays closed until something is typed over it. In multiple mode,
+choosing an option empties the search, hence hides the list.
+
+The chevron is dropped, there being no list to unfold; the spinner still shows while `loading`. Say
+in the `hint` or the `placeholder` how much has to be typed.
+
+<Canvas of={VComboboxStories.MinimumSearchLength} />
+
 The **labels of the selected values are memorized**: a chosen value keeps its label (in the VChip,
 in the field's text) even when the next search makes it disappear from the options. A value that has
 never appeared in any page stays displayed as it is — to avoid that on an edit form, include the

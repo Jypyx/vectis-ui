@@ -24,6 +24,8 @@ import ComboboxLabelAndHint from '~/examples/combobox/LabelAndHint.vue'
 import comboboxLabelAndHintSource from '~/examples/combobox/LabelAndHint.vue?raw'
 import ComboboxMaxValues from '~/examples/combobox/MaxValues.vue'
 import comboboxMaxValuesSource from '~/examples/combobox/MaxValues.vue?raw'
+import ComboboxMinimumSearch from '~/examples/combobox/MinimumSearch.vue'
+import comboboxMinimumSearchSource from '~/examples/combobox/MinimumSearch.vue?raw'
 import ComboboxMultiple from '~/examples/combobox/Multiple.vue'
 import comboboxMultipleSource from '~/examples/combobox/Multiple.vue?raw'
 import ComboboxPlacement from '~/examples/combobox/Placement.vue'
@@ -122,6 +124,12 @@ useDocsHead('combobox')
   <DocsProse keypath="combobox.examples.asynchronous.text" />
   <DocsExample :source="comboboxAsynchronousSearchSource" stack>
     <ComboboxAsynchronousSearch />
+  </DocsExample>
+
+  <h3 id="minimum-search">{{ t('combobox.examples.minimumSearch.title') }}</h3>
+  <DocsProse keypath="combobox.examples.minimumSearch.text" />
+  <DocsExample :source="comboboxMinimumSearchSource" stack>
+    <ComboboxMinimumSearch />
   </DocsExample>
 
   <h3 id="infinite-scroll">{{ t('combobox.examples.infiniteScroll.title') }}</h3>

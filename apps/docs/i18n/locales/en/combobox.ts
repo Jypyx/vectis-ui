@@ -50,6 +50,10 @@ export default {
       title: 'Asynchronous search',
       text: 'Set <code>:filter="false"</code> for server-filtered options. <code>searchDebounce</code> delays search events.',
     },
+    minimumSearch: {
+      title: 'Minimum search length',
+      text: '<code>minSearchLength</code> keeps the list closed and <code>search</code> silent until that many characters are typed. Use it for an online search, such as a city, a street or a product.',
+    },
     infiniteScroll: {
       title: 'Infinite scroll',
       text: '<code>hasMore</code> enables <code>load-more</code> when the list end becomes visible. Append the next page to <code>options</code>.',
@@ -107,6 +111,8 @@ export default {
           'Built-in accent-insensitive filtering, disabled filtering, or a custom function receiving the option and trimmed query.',
         searchDebounce:
           'Delay in milliseconds before emitting a typed search. Zero emits immediately.',
+        minSearchLength:
+          'Characters to type before the list appears and <code>search</code> is emitted. Zero opens the list on a click. Any other value removes the chevron.',
         loading:
           'Shows a field spinner and a panel loading state: full panel with no options, or list footer with existing options.',
         loadingText:
@@ -120,7 +126,7 @@ export default {
       },
       events: {
         search:
-          'Emits the search term after <code>searchDebounce</code>, or immediately on opening. Consecutive duplicate terms are skipped.',
+          'Emits the search term after <code>searchDebounce</code>, or immediately on opening. Never emitted below <code>minSearchLength</code>. Consecutive duplicate terms are skipped.',
         loadMore: 'Requests the next page when the list end becomes visible.',
         clear: 'Emitted after clearing selection and search.',
         create:

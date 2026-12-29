@@ -50,6 +50,10 @@ export default {
       title: 'Recherche asynchrone',
       text: 'Définissez <code>:filter="false"</code> pour des options filtrées par le serveur. <code>searchDebounce</code> retarde les événements de recherche.',
     },
+    minimumSearch: {
+      title: 'Longueur minimale de recherche',
+      text: '<code>minSearchLength</code> garde la liste fermée et n’émet pas <code>search</code> tant que ce nombre de caractères n’est pas saisi. Utilisez-le pour une recherche en ligne, par exemple une ville, une rue ou un produit.',
+    },
     infiniteScroll: {
       title: 'Défilement infini',
       text: '<code>hasMore</code> active <code>load-more</code> lorsque la fin de liste devient visible. Ajoutez la page suivante à <code>options</code>.',
@@ -110,6 +114,8 @@ export default {
           'Filtrage intégré insensible aux accents, filtrage désactivé ou fonction personnalisée recevant l’option et la recherche sans espaces aux extrémités.',
         searchDebounce:
           'Délai en millisecondes avant d’émettre une recherche saisie. Zéro émet immédiatement.',
+        minSearchLength:
+          'Nombre de caractères à saisir avant que la liste apparaisse et que <code>search</code> soit émis. Zéro ouvre la liste au clic. Toute autre valeur retire le chevron.',
         loading:
           'Affiche un indicateur dans le champ et un état de chargement : panneau entier sans options, ou pied de liste si des options existent.',
         loadingText:
@@ -123,7 +129,7 @@ export default {
       },
       events: {
         search:
-          'Émet la recherche après <code>searchDebounce</code>, ou immédiatement à l’ouverture. Les recherches identiques consécutives sont ignorées.',
+          'Émet la recherche après <code>searchDebounce</code>, ou immédiatement à l’ouverture. Jamais émis en dessous de <code>minSearchLength</code>. Les recherches identiques consécutives sont ignorées.',
         loadMore: 'Demande la page suivante lorsque la fin de liste devient visible.',
         clear: 'Émis après l’effacement de la sélection et de la recherche.',
         create:

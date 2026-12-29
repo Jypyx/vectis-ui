@@ -209,6 +209,12 @@ interface ComboboxProps {
    */
   searchDebounce?: number
   /**
+   * How many characters must be typed before the list appears and `search` is emitted, for a
+   * source that has nothing to offer until then: a city, a street, a product. Zero opens the list
+   * on a click; any other number also drops the chevron, there being no list to unfold.
+   */
+  minSearchLength?: number
+  /**
    * Says that something is being loaded. Either way the field replaces its chevron with a
    * spinner.
    */
@@ -258,6 +264,7 @@ const props = withDefaults(defineProps<ComboboxProps>(), {
   filter: true,
   creatable: false,
   searchDebounce: 250,
+  minSearchLength: 0,
   loading: false,
   loadingText: undefined,
   hasMore: false,
@@ -369,10 +376,13 @@ const normalizedLabelOf = (option: ComboboxOption) => normalizedOf(option, optio
 // the list.
 const searchTerm = computed(() => (typed.value ? query.value.trim() : ''))
 
+/** Not enough has been typed for the list to appear, nor for the source to be asked anything. */
+const tooShort = computed(() => searchTerm.value.length < props.minSearchLength)
+
 // Closing empties `searchTerm` (the typing flag drops) in the same tick as it hides the panel,
 // but the panel fades out rather than vanishing. Filtered on the live term, the list would
 // spring back to every option during that fade, and the panel grow under the pointer that just
-// chose.
+// chose. A term fallen below `minSearchLength` hides the panel the same way.
 const closedTerm = ref<string | null>(null)
 
 const panelRef = ref<InstanceType<typeof VListboxPanel> | null>(null)
@@ -438,11 +448,15 @@ const {
 // @a11y
 /**
  * Whether the panel is on screen. A creatable field hides it rather than show an empty state, a
- * free entry needing no list; it stays open underneath, so the search, the paging and the
- * closing carry on as usual, and it reappears as soon as there is something to show.
+ * free entry needing no list, and any field hides it while too little has been typed; it stays
+ * open underneath, so the search, the paging and the closing carry on as usual, and it reappears
+ * as soon as there is something to show.
  */
 const panelShown = computed(
-  () => open.value && (!props.creatable || filtered.value.length > 0 || props.loading),
+  () =>
+    open.value &&
+    !tooShort.value &&
+    (!props.creatable || filtered.value.length > 0 || props.loading),
 )
 
 // @a11y
@@ -457,12 +471,13 @@ const stateAnnouncement = computed(() => {
 
 const { request: emitSearch, cancel: cancelSearch } = useDebouncedSearch({
   delay: () => props.searchDebounce,
-  active: () => open.value,
+  active: () => open.value && !tooShort.value,
   report: (term) => emit('search', term),
 })
 
-watch(searchTerm, (term) => {
+watch(searchTerm, (term, previous) => {
   if (!open.value) return
+  closedTerm.value = tooShort.value ? (closedTerm.value ?? previous) : null
   // A new search means a new list, so the highlight cannot survive it: with an outside source
   // the options are replaced wholesale, and the old position would name a completely unrelated
   // option. It is moved to the first available option rather than dropped altogether, and that
@@ -474,7 +489,9 @@ watch(searchTerm, (term) => {
   // one may be exactly as long as the list it replaces; which the paging would not recognise as
   // an arrival.
   infiniteScroll.restart()
-  emitSearch(term)
+  // The term that brings the panel on screen is sent at once, as on opening: during the delay the
+  // panel would claim there is no result.
+  emitSearch(term, previous.length < props.minSearchLength)
 })
 
 // With a single value, the field shows its label as ordinary text whenever it is not being
@@ -525,6 +542,9 @@ const clearVisible = computed(() =>
 // than guarded in each handler.
 function openPanel() {
   if (resolvedDisabled.value || props.readonly || open.value) return
+  // Typing opens it all the same, out of sight: leaving the field then closes it, which restores
+  // the chosen label over a search cut short.
+  if (tooShort.value && !typed.value) return
   closedTerm.value = null
   open.value = true
   highlightSelected()
@@ -557,7 +577,7 @@ function closePanel(label = singleLabel()) {
   // A page that never arrived; a request that failed; must not leave the paging frozen for
   // good, so the lock is released here.
   infiniteScroll.reset()
-  closedTerm.value = searchTerm.value
+  closedTerm.value ??= searchTerm.value
   open.value = false
   activeIndex.value = -1
   typed.value = false
@@ -702,7 +722,7 @@ function onKeydown(event: KeyboardEvent) {
       else openPanel()
       break
     case 'Enter':
-      if (open.value && activeIndex.value >= 0) {
+      if (panelShown.value && activeIndex.value >= 0) {
         event.preventDefault()
         const option = filtered.value[activeIndex.value]
         if (option) select(option)
@@ -825,7 +845,7 @@ defineExpose({
         <template #end>
           <VSpinner v-if="loading" class="v-combobox-spinner v-input-icon-end" aria-hidden="true" />
           <VListboxChevron
-            v-else-if="!creatable || offered.length > 0"
+            v-else-if="!minSearchLength && (!creatable || offered.length > 0)"
             class="v-combobox-chevron"
             :icon="expandIcon"
             :open="panelShown"

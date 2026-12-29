@@ -712,6 +712,75 @@ export const AsynchronousSearch: Story = {
 }
 
 /**
+ * `minSearchLength` keeps the list out of sight, and `@search` silent, until enough has been
+ * typed: a field that searches a remote source, with nothing to offer beforehand.
+ */
+export const MinimumSearchLength: Story = {
+  render: (args) => ({
+    components: { VCombobox },
+    setup: () => {
+      const value = ref('')
+      const options = ref<ComboboxOption[]>([])
+      const loading = ref(false)
+      const queries = ref<string[]>([])
+
+      async function onSearch(query: string) {
+        queries.value.push(query)
+        const current = queries.value.length
+        loading.value = true
+        const { items } = await search(query, 0)
+        if (current !== queries.value.length) return
+        options.value = items
+        loading.value = false
+      }
+
+      return { args, t, value, options, loading, queries, onSearch }
+    },
+    template: `
+      <div style="display: grid; gap: 8px; width: 340px">
+        <VCombobox
+          v-bind="args"
+          :options="options"
+          :filter="false"
+          :loading="loading"
+          :min-search-length="2"
+          v-model="value"
+          :aria-label="t.reference"
+          :placeholder="t.searchReference"
+          :empty-text="t.noReference"
+          @search="onSearch"
+        />
+        <output data-testid="queries">{{ queries.join(',') }}</output>
+      </div>
+    `,
+  }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    const input = canvas.getByRole('combobox')
+    const listbox = canvas.getByRole('listbox', { hidden: true })
+
+    await userEvent.click(input)
+    await userEvent.keyboard('{ArrowDown}0')
+    await expect(input).toHaveAttribute('aria-expanded', 'false')
+    await expect(listbox).not.toBeVisible()
+    await expect(canvas.getByTestId('queries')).toBeEmptyDOMElement()
+
+    await userEvent.keyboard('4')
+    await waitFor(() => expect(canvas.getByRole('option', { name: /Reference 040/ })).toBeVisible())
+    await expect(canvas.getByTestId('queries')).toHaveTextContent(/^04$/)
+
+    await userEvent.keyboard('{Backspace}')
+    await waitFor(() => expect(listbox).not.toBeVisible())
+    await expect(input).toHaveValue('0')
+
+    // The same search again: its results are still there, so nothing is requested.
+    await userEvent.keyboard('4')
+    await waitFor(() => expect(canvas.getByRole('option', { name: /Reference 040/ })).toBeVisible())
+    await expect(canvas.getByTestId('queries')).toHaveTextContent(/^04$/)
+  },
+}
+
+/**
  * Pagination: `hasMore` renders a sentinel at the foot of the panel, whose entry into view
  * emits `load-more`.
  */

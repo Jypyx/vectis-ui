@@ -1284,3 +1284,99 @@ describe('VCombobox creatable', () => {
     expect(input.getAttribute('aria-expanded')).toBe('false')
   })
 })
+
+describe('VCombobox minSearchLength', () => {
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  const labels = (container: Element) =>
+    [...container.querySelectorAll('[role="option"] .v-listbox-option-label')].map((o) =>
+      o.textContent?.trim(),
+    )
+
+  it('nothing typed: neither a click nor an arrow opens the list or searches', async () => {
+    const { getByRole, container, emitted } = renderCombobox({
+      minSearchLength: 1,
+      modelValue: 'fr',
+    })
+    const input = getByRole('combobox')
+    await fireEvent.click(input)
+    await fireEvent.keyDown(input, { key: 'ArrowDown' })
+    expect(input.getAttribute('aria-expanded')).toBe('false')
+    expect(container.querySelector('[role="status"]')?.textContent).toBe('')
+    expect(emitted('search')).toBeUndefined()
+  })
+
+  it('has no chevron, and still shows the spinner while loading', async () => {
+    const { container, rerender } = renderCombobox({ minSearchLength: 1 })
+    expect(container.querySelector('.v-combobox-chevron')).toBeNull()
+    await rerender({ loading: true })
+    expect(container.querySelector('.v-combobox-spinner')).not.toBeNull()
+  })
+
+  it('opens and searches at once on reaching the length, then after the delay', async () => {
+    vi.useFakeTimers()
+    const { getByRole, emitted } = renderCombobox({ minSearchLength: 3, filter: false })
+    const input = getByRole('combobox')
+    // Spaces around the term do not count
+    await fireEvent.update(input, 'be ')
+    vi.advanceTimersByTime(1000)
+    expect(input.getAttribute('aria-expanded')).toBe('false')
+    expect(emitted('search')).toBeUndefined()
+
+    await fireEvent.update(input, 'bel')
+    expect(input.getAttribute('aria-expanded')).toBe('true')
+    expect(emitted('search')).toEqual([['bel']])
+
+    await fireEvent.update(input, 'belg')
+    expect(emitted('search')).toEqual([['bel']])
+    vi.advanceTimersByTime(250)
+    expect(emitted('search')).toEqual([['bel'], ['belg']])
+  })
+
+  it('erasing hides the list, drops the pending search and leaves Enter to the form', async () => {
+    vi.useFakeTimers()
+    const { getByRole, emitted } = renderCombobox({ minSearchLength: 2, modelValue: 'fr' })
+    const input = getByRole('combobox') as HTMLInputElement
+    await fireEvent.update(input, 'be')
+    await fireEvent.update(input, 'bel')
+    await fireEvent.update(input, 'b')
+    vi.advanceTimersByTime(1000)
+    expect(input.getAttribute('aria-expanded')).toBe('false')
+    expect(input.getAttribute('aria-activedescendant')).toBeNull()
+    expect(input.value).toBe('b')
+    expect(emitted('search')).toEqual([['be']])
+
+    const enter = new KeyboardEvent('keydown', { key: 'Enter', cancelable: true })
+    input.dispatchEvent(enter)
+    expect(enter.defaultPrevented).toBe(false)
+    expect(emitted('update:modelValue')).toBeUndefined()
+  })
+
+  it('multiple: choosing hides the list, which keeps its rows while it fades', async () => {
+    const { getByRole, container, emitted } = renderCombobox({
+      minSearchLength: 1,
+      multiple: true,
+      modelValue: [],
+    })
+    const input = getByRole('combobox')
+    await fireEvent.update(input, 'bel')
+    await fireEvent.keyDown(input, { key: 'Enter' })
+    expect(emitted('update:modelValue')).toEqual([[['be']]])
+    expect(input.getAttribute('aria-expanded')).toBe('false')
+    expect(labels(container)).toEqual(['Belgium'])
+
+    await fireEvent.update(input, 'fra')
+    expect(input.getAttribute('aria-expanded')).toBe('true')
+    expect(labels(container)).toEqual(['France'])
+  })
+
+  it('leaving on too short a search restores the chosen label', async () => {
+    const { getByRole } = renderCombobox({ minSearchLength: 3, modelValue: 'fr' })
+    const input = getByRole('combobox') as HTMLInputElement
+    await fireEvent.update(input, 'be')
+    await fireEvent.keyDown(input, { key: 'Tab' })
+    expect(input.value).toBe('France')
+  })
+})
