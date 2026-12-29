@@ -2,11 +2,15 @@
 
 Notable changes to `vectis-ui`. The package follows [Semantic Versioning](https://semver.org/): while the major version is 0, a minor release may change the public API.
 
-## [Unreleased]
+## [0.21.1] - 2026-12-29
+
+No migration is required from 0.21.0.
 
 ### Added
 
 - VCombobox `minSearchLength` keeps the list closed, and `search` silent, until that many characters are typed, for a field that searches online. It also removes the chevron. It defaults to `0`, which opens the list on a click as before.
+
+**Full diff:** [v0.21.0...v0.21.1](https://github.com/Jypyx/vectis-ui/compare/v0.21.0...v0.21.1)
 
 ## [0.21.0] - 2026-12-25
 
