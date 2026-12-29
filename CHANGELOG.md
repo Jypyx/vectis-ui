@@ -2,11 +2,15 @@
 
 Notable changes to `vectis-ui`. The package follows [Semantic Versioning](https://semver.org/): while the major version is 0, a minor release may change the public API.
 
-## [Unreleased]
+## [0.21.2] - 2026-12-29
+
+No public API changes. No migration is required from 0.21.1.
 
 ### Fixed
 
 - An option of VCombobox or VSelect takes the height of its content. In a list tall enough to scroll, options on several lines were squashed to the height of the field and overlapped.
+
+**Full diff:** [v0.21.1...v0.21.2](https://github.com/Jypyx/vectis-ui/compare/v0.21.1...v0.21.2)
 
 ## [0.21.1] - 2026-12-29
 
